@@ -1,5 +1,6 @@
 package io.github.marinosagap.aade.mydata.model;
 
+import io.github.marinosagap.aade.mydata.model.enums.TransmissionFailure;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -18,16 +19,16 @@ class AadeBookInvoiceTest {
         assertArrayEquals(new String[]{
                 "uid", "mark", "cancelledByMark", "authenticationCode", "transmissionFailure",
                 "issuer", "counterpart", "invoiceHeader", "paymentMethods", "invoiceDetails",
-                "invoiceSummary", "qrCodeUrl", "downloadingInvoiceUrl"},
+                "taxesTotals", "invoiceSummary", "qrCodeUrl", "downloadingInvoiceUrl"},
                 AddressTest.names(AadeBookInvoice.class));
     }
 
     @Test
     void componentTypesMatchXsd() {
         assertArrayEquals(new Class<?>[]{
-                String.class, Long.class, Long.class, String.class, Integer.class,
+                String.class, Long.class, Long.class, String.class, TransmissionFailure.class,
                 Issuer.class, Counterpart.class, InvoiceHeader.class, PaymentMethods.class,
-                List.class, InvoiceSummary.class, String.class, String.class},
+                List.class, TaxesTotals.class, InvoiceSummary.class, String.class, String.class},
                 AddressTest.types(AadeBookInvoice.class));
     }
 
@@ -35,7 +36,7 @@ class AadeBookInvoiceTest {
     void defensivelyCopiesInvoiceDetails() {
         var rows = new ArrayList<InvoiceDetails>();
         var inv = new AadeBookInvoice(null, null, null, null, null, null, null,
-                null, null, rows, null, null, null);
+                null, null, rows, null, null, null, null);
         rows.add(null);
         assertEquals(0, inv.invoiceDetails().size());
         assertThrows(UnsupportedOperationException.class, () -> inv.invoiceDetails().add(null));
@@ -44,14 +45,15 @@ class AadeBookInvoiceTest {
     @Test
     void keepsNullListAsNull() {
         var inv = new AadeBookInvoice(null, null, null, null, null, null, null,
-                null, null, null, null, null, null);
+                null, null, null, null, null, null, null);
         assertNull(inv.invoiceDetails());
+        assertNull(inv.taxesTotals());
     }
 
     @Test
     void permitsAllNulls() {
         assertDoesNotThrow(() -> new AadeBookInvoice(
                 null, null, null, null, null, null, null, null, null, null, null,
-                null, null).hashCode());
+                null, null, null).hashCode());
     }
 }

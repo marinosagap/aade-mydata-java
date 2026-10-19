@@ -17,7 +17,8 @@ class PaymentMethodsTest {
     @Test
     void detailComponentNamesMatchXsdOrder() {
         assertArrayEquals(new String[]{
-                "type", "amount", "paymentMethodInfo", "tipAmount", "transactionId", "tid"},
+                "type", "amount", "paymentMethodInfo", "tipAmount", "transactionId", "tid",
+                "ProvidersSignature", "ECRToken"},
                 AddressTest.names(PaymentMethodDetail.class));
     }
 
@@ -33,14 +34,16 @@ class PaymentMethodsTest {
     void detailComponentTypesMatchXsd() {
         assertArrayEquals(new Class<?>[]{
                 PaymentMethodType.class, BigDecimal.class, String.class,
-                BigDecimal.class, String.class, String.class},
+                BigDecimal.class, String.class, String.class,
+                ProvidersSignature.class, ECRToken.class},
                 AddressTest.types(PaymentMethodDetail.class));
     }
 
     @Test
     void wrapperDefensivelyCopies() {
         var list = new ArrayList<>(List.of(new PaymentMethodDetail(
-                PaymentMethodType.CASH, new BigDecimal("10.00"), null, null, null, null)));
+                PaymentMethodType.CASH, new BigDecimal("10.00"), null, null, null, null,
+                null, null)));
         var w = new PaymentMethods(list);
         list.clear();
         assertEquals(1, w.paymentMethodDetails().size());

@@ -54,12 +54,17 @@ the JDK's StAX API (`javax.xml.stream`).
 
 ## Roadmap
 
-- [x] **Phase 1** — Project skeleton, `pom.xml`, build/publishing setup
-- [x] **Phase 2** — Domain models (invoices, parties, enums, payment methods)
-- [ ] **Phase 3** — HTTP transport, configuration, authentication, base client
-- [ ] **Phase 4** — XML serialization / deserialization and validation
-- [ ] **Phase 5** — Endpoint methods, sealed result types, exception mapping
-- [ ] **Phase 6** — Test suite, documentation, first release
+- [x] **Phase 1** - Project skeleton, `pom.xml`, build/publishing setup
+- [x] **Phase 2** - Core invoice models (invoices, parties, VAT, payment methods)
+- [x] **Phase 3** - ERP-core model completeness (classifications, payments, cancellations, requested documents, responses)
+- [ ] **Phase 3B** - DGM (digital goods movement) and statement models
+- [ ] **Phase 4** - StAX serialization / deserialization and XSD validation
+- [ ] **Phase 5** - HTTP transport, configuration, authentication, base client
+- [ ] **Phase 6** - Endpoint methods, sealed result types, exception mapping
+- [ ] **Phase 7** - Builders / ergonomics, documentation, first release
+
+Per-type coverage against the AADE schema is tracked in
+[`docs/coverage.md`](docs/coverage.md).
 
 ## Contributing
 

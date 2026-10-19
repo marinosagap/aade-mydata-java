@@ -83,7 +83,12 @@ class InvoicesDocTest {
                 null,                         // dispatchDate
                 null,                         // dispatchTime
                 null,                         // vehicleNumber
+                null,                         // movePurpose
                 null,                         // fuelInvoice
+                null,                         // specialInvoiceCategory
+                null,                         // invoiceVariationType
+                null,                         // otherCorrelatedEntities
+                null,                         // otherDeliveryNoteHeader
                 false,                        // isDeliveryNote
                 null,                         // otherMovePurposeTitle
                 null,                         // thirdPartyCollection
@@ -91,20 +96,24 @@ class InvoicesDocTest {
                 null,                         // tableAA
                 null,                         // totalCancelDeliveryOrders
                 null,                         // reverseDeliveryNote
+                null,                         // reverseDeliveryNotePurpose
                 null,                         // toWeigh
+                null,                         // receivingNotePurpose
                 null,                         // otherReceivingNotePurposeTitle
                 null,                         // nonObligatedRecipient
                 null);                        // withoutDigitalTransportTracking
-        var row = new InvoiceDetails(1, null, null, "Widget", new BigDecimal("1"),
-                new BigDecimal("100.00"), VatCategory.STANDARD_24, new BigDecimal("24.00"),
-                null, null, null, null, null, null, null, null, null, null, null, null, null);
+        var row = new InvoiceDetails(1, null, null, null, "Widget", null,
+                new BigDecimal("1"), null, null, new BigDecimal("100.00"),
+                VatCategory.STANDARD_24, new BigDecimal("24.00"),
+                null, null, null, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null);
         var summary = new InvoiceSummary(new BigDecimal("100.00"),
                 new BigDecimal("24.00"), null, null, null, null, null,
-                new BigDecimal("124.00"));
+                new BigDecimal("124.00"), null, null);
         return new AadeBookInvoice(null, null, null, null, null, issuer,
                 counterpart, header, new PaymentMethods(List.of(
                         new PaymentMethodDetail(PaymentMethodType.CASH,
-                                new BigDecimal("124.00"), null, null, null, null))),
-                List.of(row), summary, null, null);
+                                new BigDecimal("124.00"), null, null, null, null, null, null))),
+                List.of(row), null, summary, null, null);
     }
 }

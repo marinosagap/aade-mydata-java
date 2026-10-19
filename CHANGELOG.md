@@ -21,5 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Phase 2 domain model: immutable records and enums for invoices, parties, VAT,
   payments and the `InvoicesDoc` root. Component names and declaration order
   match the AADE XML schema v2.0.2.
+- Phase 3 ERP-core model completeness:
+  - Complete `InvoiceHeader` (31/31), `InvoiceDetails` (33/33),
+    `InvoiceSummary` (10/10) and `PaymentMethodDetail` (8/8) fields.
+  - Classification, payment-method, cancellation, requested-document and
+    response models.
+  - 21 new enums (classification types and categories, tax and fuel tables,
+    movement/line types, entity and transmission types, response status).
+  - `docs/coverage.md` mapping every in-scope XSD type to its Java type.
 
 [Unreleased]: https://github.com/marinosagap/aade-mydata-java/commits/main
