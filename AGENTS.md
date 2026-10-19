@@ -24,9 +24,9 @@ changes.
 - Lightweight, zero-bloat Java client for the Greek AADE myDATA REST API.
 - **Target:** Java 25 (LTS) — Records, sealed interfaces, pattern matching,
   `java.net.http.HttpClient`.
-- **Dependencies:** JDK standard library + `jackson-dataformat-xml` only. No
-  Spring, Lombok, or third-party HTTP clients. New runtime dependencies require
-  strong justification.
+- **Dependencies:** JDK standard library only at runtime. No Jackson, Spring,
+  Lombok, or third-party HTTP clients. New runtime dependencies require strong
+  justification.
 - **Design:** immutable models, fluent builders, sealed result types, typed
   exceptions. Standard SDK conventions (Stripe, Resilience4j).
 - **Layout:** `io.github.marinosagap.aade.mydata.*`, with clear separation

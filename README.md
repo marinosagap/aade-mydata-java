@@ -3,8 +3,7 @@
 A lightweight, zero-bloat, framework-agnostic Java client for the Greek
 [AADE myDATA](https://www.aade.gr/mydata) REST API.
 
-No Spring. No Lombok. No heavyweight HTTP clients. Just the JDK standard library
-and Jackson XML.
+No Spring. No Lombok. No heavyweight HTTP clients. Just the JDK standard library.
 
 > **Status: early development.** The build and project skeleton exist; the client
 > API is not implemented yet. See [Roadmap](#roadmap).
@@ -17,7 +16,7 @@ Existing clients are either tightly coupled to a framework or carry more
 dependencies than the problem needs. This library aims to be the opposite:
 
 - **Zero framework lock-in** — usable from plain Java, Spring, Quarkus, Micronaut, CLI, anything.
-- **Two dependencies** — the JDK and `jackson-dataformat-xml`. That's it.
+- **Zero runtime dependencies** — the JDK standard library only. JUnit is test-scoped.
 - **Modern Java** — Records, sealed interfaces, pattern matching, `java.net.http.HttpClient`.
 - **Explicit by design** — immutable models, fluent builders, sealed result types,
   and typed exceptions instead of arbitrary runtime failures.
@@ -48,11 +47,10 @@ mvn clean verify -Prelease
 
 | Dependency | Scope | Purpose |
 |------------|-------|---------|
-| `com.fasterxml.jackson.dataformat:jackson-dataformat-xml` | compile | XML (de)serialization of myDATA payloads |
 | `org.junit.jupiter:junit-jupiter` | test | Unit testing |
 
-Nothing else is pulled in transitively beyond Jackson's own core modules and
-Woodstox (Jackson's StAX backend).
+There are no runtime dependencies. XML (de)serialization is implemented with
+the JDK's StAX API (`javax.xml.stream`).
 
 ## Roadmap
 
