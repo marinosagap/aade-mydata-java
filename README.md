@@ -55,8 +55,8 @@ the JDK's StAX API (`javax.xml.stream`).
 ## Roadmap
 
 - [x] **Phase 1** — Project skeleton, `pom.xml`, build/publishing setup
-- [ ] **Phase 2** — HTTP transport layer, configuration, authentication (AADE user/API key headers), base client
-- [ ] **Phase 3** — Domain models (invoices, participants, classifications, payment methods)
+- [x] **Phase 2** — Domain models (invoices, parties, enums, payment methods)
+- [ ] **Phase 3** — HTTP transport, configuration, authentication, base client
 - [ ] **Phase 4** — XML serialization / deserialization and validation
 - [ ] **Phase 5** — Endpoint methods, sealed result types, exception mapping
 - [ ] **Phase 6** — Test suite, documentation, first release
