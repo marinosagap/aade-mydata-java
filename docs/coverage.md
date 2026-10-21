@@ -5,11 +5,33 @@ Status legend:
 - **Phase 2** — shipped with the core invoice model.
 - **Phase 3** — shipped with ERP-core completeness.
 - **Phase 3B** — deferred to the DGM/statements phase.
+- **Phase 4** — serializable and validatable with the StAX XML codec.
 - **N/A** — no Java type is needed; the value maps to a JDK type.
 
-The source of truth is the vendored schema in `src/test/resources/xsd/v2.0.2/`.
-Every row below names the XSD type, the Java type that represents it, and its
-status.
+The source of truth is the bundled schema in
+`src/main/resources/io/github/marinosagap/aade/mydata/xsd/v2.0.2/`.
+The XSD-type tables below name the XSD type, the Java type that represents it,
+and its status.
+
+## XML roots
+
+The codec serializes and deserializes these eight root documents and validates
+them against the matching bundled schema.
+
+| Java root | XML element | Namespace | Schema | Status |
+|---|---|---|---|---|
+| `InvoicesDoc` | `InvoicesDoc` | `http://www.aade.gr/myDATA/invoice/v1.0` | `InvoicesDoc-v2.0.2.xsd` | Phase 4 |
+| `PaymentMethodsDoc` | `PaymentMethodsDoc` | `https://www.aade.gr/myDATA/paymentMethod/v1.0` | `paymentMethods-v2.0.2.xsd` | Phase 4 |
+| `RequestedDoc` | `RequestedDoc` | `http://www.aade.gr/myDATA/invoice/v1.0` | `requestedInvoicesDoc-v2.0.2.xsd` | Phase 4 |
+| `RequestedVatInfo` | `RequestedVatInfo` | `http://www.aade.gr/myDATA/invoice/v1.0` | `RequestVatInfoResponse-v2.0.2.xsd` | Phase 4 |
+| `RequestedE3Info` | `RequestedE3Info` | `http://www.aade.gr/myDATA/invoice/v1.0` | `RequestE3InfoResponse-v2.0.2.xsd` | Phase 4 |
+| `ResponseDoc` | `ResponseDoc` | none | `response-v2.0.2.xsd` | Phase 4 |
+| `IncomeClassificationsDoc` | `IncomeClassificationsDoc` | `https://www.aade.gr/myDATA/incomeClassificaton/v1.0` | `incomeClassification-v2.0.2.xsd` | Phase 4 |
+| `ExpensesClassificationsDoc` | `ExpensesClassificationsDoc` | `https://www.aade.gr/myDATA/expensesClassificaton/v1.0` | `expensesClassification-v2.0.2.xsd` | Phase 4 |
+
+`CancelledInvoicesDoc` is not a root: it appears only as the nested
+`cancelledInvoicesDoc` wrapper inside `RequestedDoc`. The codec rejects it as a
+root with an `IllegalArgumentException`.
 
 ## InvoicesDoc-v2.0.2.xsd
 
@@ -112,7 +134,7 @@ and `TransactionMode`. The response `statusCode` is an unrestricted
 | root `RequestedDoc` | `RequestedDoc` | Phase 3 |
 | `continuationTokenType` | `ContinuationToken` | Phase 3 |
 | `CancelledInvoiceType` | `CancelledInvoice` | Phase 3 |
-| root `CancelledInvoicesDoc` | `CancelledInvoicesDoc` | Phase 3 |
+| nested element `cancelledInvoicesDoc` | `CancelledInvoicesDoc` | Phase 3 |
 
 ## RequestVatInfoResponse-v2.0.2.xsd
 
@@ -147,7 +169,7 @@ and `TransactionMode`. The response `statusCode` is an unrestricted
 
 | XSD family | Status |
 |---|---|
-| `TransportTypes-v2.0.2.xsd` (DGM) | Phase 3B |
+| `TransportTypes-v2.0.2.xsd` (DGM) | Bundled for schema compilation; Java types deferred to Phase 3B |
 | Statement schemas | Phase 3B |
 
 ## Deferred field list
