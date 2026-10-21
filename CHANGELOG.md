@@ -29,5 +29,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - 21 new enums (classification types and categories, tax and fuel tables,
     movement/line types, entity and transmission types, response status).
   - `docs/coverage.md` mapping every in-scope XSD type to its Java type.
+- Phase 4 StAX XML codec and XSD validation:
+  - Serialization and deserialization for all eight validatable v2.0.2 root
+    documents.
+  - Reflective record mapping; component order and names follow the XSD.
+  - Cross-namespace support for income/expense classifications and payment
+    methods.
+  - Bundled AADE v2.0.2 schemas, including `TransportTypes`, with offline
+    validation and secure parsing.
+  - Strict unknown-enum failures and forward-compatible unknown-element skipping.
+  - Golden-document, round-trip, namespace, security and validation tests.
 
 [Unreleased]: https://github.com/marinosagap/aade-mydata-java/commits/main

@@ -19,7 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class XsdEnumParityTest {
 
     private static Document xsd() throws Exception {
-        try (InputStream in = XsdEnumParityTest.class.getResourceAsStream("/xsd/v2.0.2/SimpleTypes-v2.0.2.xsd")) {
+        try (InputStream in = XsdEnumParityTest.class.getResourceAsStream(
+                "/io/github/marinosagap/aade/mydata/xsd/v2.0.2/SimpleTypes-v2.0.2.xsd")) {
             var factory = DocumentBuilderFactory.newInstance();
             factory.setNamespaceAware(true);
             return factory.newDocumentBuilder().parse(in);

@@ -5,8 +5,8 @@ A lightweight, zero-bloat, framework-agnostic Java client for the Greek
 
 No Spring. No Lombok. No heavyweight HTTP clients. Just the JDK standard library.
 
-> **Status: early development.** The build and project skeleton exist; the client
-> API is not implemented yet. See [Roadmap](#roadmap).
+> **Status: early development.** The model layer and the XML codec are
+> implemented; the HTTP client is not. See [Roadmap](#roadmap).
 
 ---
 
@@ -52,13 +52,55 @@ mvn clean verify -Prelease
 There are no runtime dependencies. XML (de)serialization is implemented with
 the JDK's StAX API (`javax.xml.stream`).
 
+## XML
+
+`MydataXml` converts the model records of all eight validatable AADE v2.0.2
+root documents to and from XML. Writing and reading do not validate; validation
+is a separate, opt-in call that uses the schemas bundled in the jar, so it works
+offline.
+
+```java
+InvoicesDoc document = ...;
+
+byte[] xml = MydataXml.toBytes(document);
+MydataXml.validate(document);
+
+InvoicesDoc parsed = MydataXml.fromBytes(InvoicesDoc.class, xml);
+```
+
+`toXml`, `toBytes` and `write` serialize; `fromXml`, `fromBytes` and `read`
+deserialize; `validate` and `toValidatedBytes` check a document against the
+bundled schema of its root.
+
+- **Validation is opt-in.** `toBytes`/`toXml` and `fromXml`/`fromBytes` do not
+  validate. Call `validate` or `toValidatedBytes` when you need a schema check.
+- **Unknown elements are skipped; unknown enum codes fail.** Deserialization
+  skips an element that the model does not know, together with its subtree, so
+  a document that carries fields a newer AADE release added can still be read.
+  An unknown enum code is rejected with the element path, the enum type and the
+  raw code.
+- **The facade is thread-safe and never closes your streams.** Each call uses
+  its own writer, reader or validator, and the shared caches are immutable or
+  thread-safe. The streams passed to `write`, `read` and `validate` stay open;
+  the caller owns them.
+- **Bundled v2.0.2 schemas.** Validation compiles the bundled AADE v2.0.2
+  schemas once per root and reuses them. It resolves schemas only from resources
+  in the jar, so a document cannot trigger a local-file or network read. The
+  reader rejects any `DOCTYPE` declaration, and both the reader and the
+  validator block external DTD and external entity access. Validation can still
+  accept an internal DTD subset, within the JDK's secure-processing limits.
+
+Output is compact UTF-8 with an XML declaration; there is no indentation
+option. `CancelledInvoicesDoc` is a nested type inside `RequestedDoc`, not a
+root, so it cannot be serialized or read on its own.
+
 ## Roadmap
 
 - [x] **Phase 1** - Project skeleton, `pom.xml`, build/publishing setup
 - [x] **Phase 2** - Core invoice models (invoices, parties, VAT, payment methods)
 - [x] **Phase 3** - ERP-core model completeness (classifications, payments, cancellations, requested documents, responses)
 - [ ] **Phase 3B** - DGM (digital goods movement) and statement models
-- [ ] **Phase 4** - StAX serialization / deserialization and XSD validation
+- [x] **Phase 4** - StAX serialization / deserialization and XSD validation
 - [ ] **Phase 5** - HTTP transport, configuration, authentication, base client
 - [ ] **Phase 6** - Endpoint methods, sealed result types, exception mapping
 - [ ] **Phase 7** - Builders / ergonomics, documentation, first release
