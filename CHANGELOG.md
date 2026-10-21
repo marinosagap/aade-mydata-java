@@ -39,5 +39,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     validation and secure parsing.
   - Strict unknown-enum failures and forward-compatible unknown-element skipping.
   - Golden-document, round-trip, namespace, security and validation tests.
+- Phase 5 HTTP transport and base client:
+  - Immutable ERP-channel configuration with test/production environments,
+    credentials, base-URI override and connect/request timeouts.
+  - `MydataClient` with authenticated `java.net.http.HttpClient` transport,
+    explicit client ownership, thread safety and idempotent close.
+  - Immutable `MydataRequest`/`MydataResponse` values with defensive copies,
+    query encoding and case-insensitive headers.
+  - Typed connection, timeout and interruption exceptions; every HTTP status is
+    returned without retrying or following redirects.
+  - Loopback transport tests; no live AADE calls.
 
 [Unreleased]: https://github.com/marinosagap/aade-mydata-java/commits/main

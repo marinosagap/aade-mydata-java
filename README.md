@@ -5,8 +5,9 @@ A lightweight, zero-bloat, framework-agnostic Java client for the Greek
 
 No Spring. No Lombok. No heavyweight HTTP clients. Just the JDK standard library.
 
-> **Status: early development.** The model layer and the XML codec are
-> implemented; the HTTP client is not. See [Roadmap](#roadmap).
+> **Status: early development.** The model layer, the XML codec and the
+> low-level HTTP client are implemented; endpoint methods are not. See
+> [Roadmap](#roadmap).
 
 ---
 
@@ -50,7 +51,7 @@ mvn clean verify -Prelease
 | `org.junit.jupiter:junit-jupiter` | test | Unit testing |
 
 There are no runtime dependencies. XML (de)serialization is implemented with
-the JDK's StAX API (`javax.xml.stream`).
+the JDK's StAX API (`javax.xml.stream`), and HTTP uses `java.net.http`.
 
 ## XML
 
@@ -94,6 +95,39 @@ Output is compact UTF-8 with an XML declaration; there is no indentation
 option. `CancelledInvoicesDoc` is a nested type inside `RequestedDoc`, not a
 root, so it cannot be serialized or read on its own.
 
+## HTTP
+
+Phase 5 provides the low-level ERP-channel client. Endpoint methods arrive in
+Phase 6.
+
+```java
+MydataConfig config = MydataConfig.builder()
+        .environment(MydataEnvironment.TEST)
+        .credentials("aade-user-id", "subscription-key")
+        .build();
+
+try (MydataClient client = MydataClient.create(config)) {
+    InvoicesDoc document = ...;
+    byte[] xml = MydataXml.toBytes(document);
+    MydataResponse response = client.send(
+            MydataRequest.post("SendInvoices", xml));
+
+    if (!response.isSuccessful()) {
+        // Phase 6 maps the status and response body to a typed error.
+    }
+}
+```
+
+- **Authentication** is added by the client; never put the subscription key in
+  `withHeader`.
+- **Every HTTP status is returned.** 3xx, 401, 429 and 5xx do not throw.
+- **Redirects are not followed** by the default client.
+- **No automatic retries.** `SendInvoices` is not idempotent.
+- **Lifecycle.** `MydataClient` is thread-safe and `close()` is idempotent.
+  An injected `HttpClient` is never closed by the library.
+- **Multiple tenants.** Create one client per credential/base-URI pair; there is
+  no global state.
+
 ## Roadmap
 
 - [x] **Phase 1** - Project skeleton, `pom.xml`, build/publishing setup
@@ -101,7 +135,7 @@ root, so it cannot be serialized or read on its own.
 - [x] **Phase 3** - ERP-core model completeness (classifications, payments, cancellations, requested documents, responses)
 - [ ] **Phase 3B** - DGM (digital goods movement) and statement models
 - [x] **Phase 4** - StAX serialization / deserialization and XSD validation
-- [ ] **Phase 5** - HTTP transport, configuration, authentication, base client
+- [x] **Phase 5** - HTTP transport, configuration, authentication, base client
 - [ ] **Phase 6** - Endpoint methods, sealed result types, exception mapping
 - [ ] **Phase 7** - Builders / ergonomics, documentation, first release
 
