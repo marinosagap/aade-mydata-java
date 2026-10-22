@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-10-22
+
 ### Added
 
 - Initial Maven project configuration (`pom.xml`).
@@ -72,7 +74,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     submission roots, including a complete invoice with parties, movement,
     lines, taxes, classifications and payments.
   - Builder-based README quickstart and package documentation.
-  - Release preparation only: the version remains `0.1.0-SNAPSHOT`; no tag,
-    signing, upload or publication is included.
+  - Release preparation for the first public release; publication is performed
+    separately.
 
-[Unreleased]: https://github.com/marinosagap/aade-mydata-java/commits/main
+[Unreleased]: https://github.com/marinosagap/aade-mydata-java/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/marinosagap/aade-mydata-java/releases/tag/v0.1.0

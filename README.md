@@ -9,7 +9,7 @@ No Spring. No Lombok. No heavyweight HTTP clients. Just the JDK standard library
 > HTTP client, typed ERP endpoint methods and builders for every submission
 > record are implemented. See [Roadmap](#roadmap).
 >
-> **Version:** `0.1.0-SNAPSHOT` — not published yet.
+> **Version:** `0.1.0` — first release.
 
 ---
 
