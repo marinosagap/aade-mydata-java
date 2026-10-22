@@ -5,8 +5,8 @@ A lightweight, zero-bloat, framework-agnostic Java client for the Greek
 
 No Spring. No Lombok. No heavyweight HTTP clients. Just the JDK standard library.
 
-> **Status: early development.** The model layer, the XML codec and the
-> low-level HTTP client are implemented; endpoint methods are not. See
+> **Status: early development.** The model layer, the XML codec, the low-level
+> HTTP client and typed ERP endpoint methods are implemented. See
 > [Roadmap](#roadmap).
 
 ---
@@ -97,8 +97,9 @@ root, so it cannot be serialized or read on its own.
 
 ## HTTP
 
-Phase 5 provides the low-level ERP-channel client. Endpoint methods arrive in
-Phase 6.
+`MydataClient` provides typed ERP endpoint methods. Each method serializes a
+model, sends it through the authenticated transport and returns a
+`MydataResult`.
 
 ```java
 MydataConfig config = MydataConfig.builder()
@@ -108,19 +109,59 @@ MydataConfig config = MydataConfig.builder()
 
 try (MydataClient client = MydataClient.create(config)) {
     InvoicesDoc document = ...;
-    byte[] xml = MydataXml.toBytes(document);
-    MydataResponse response = client.send(
-            MydataRequest.post("SendInvoices", xml));
+    MydataResult<ResponseDoc> result = client.sendInvoices(document);
 
-    if (!response.isSuccessful()) {
-        // Phase 6 maps the status and response body to a typed error.
+    if (result instanceof MydataResult.Success<ResponseDoc> success) {
+        for (AadeResponse response : success.value().response()) {
+            // inspect statusCode and errors
+        }
+    } else if (result instanceof MydataResult.Failure<ResponseDoc> failure) {
+        MydataFailure cause = failure.failure();
+        // MydataHttpFailure, MydataApiFailure or MydataProtocolFailure
     }
 }
 ```
 
+Submission methods are `sendInvoices`, `sendIncomeClassification`,
+`sendExpensesClassification`, `sendPaymentsMethod` and `cancelInvoice`. The
+classification methods have a `postPerInvoice` overload; `cancelInvoice` takes
+a mark and an optional entity VAT number. Query methods are `requestDocs`,
+`requestTransmittedDocs`, `requestVatInfo` and `requestE3Info`:
+
+```java
+RequestDocsCriteria docsCriteria = RequestDocsCriteria.builder()
+        .mark(0)
+        .dateFrom(LocalDate.of(2026, 10, 1))
+        .dateTo(LocalDate.of(2026, 10, 2))
+        .build();
+MydataResult<RequestedDoc> received = client.requestDocs(docsCriteria);
+
+PeriodInfoCriteria periodCriteria = PeriodInfoCriteria.builder()
+        .dateFrom(LocalDate.of(2026, 10, 1))
+        .dateTo(LocalDate.of(2026, 10, 2))
+        .groupedPerDay(false)
+        .build();
+MydataResult<RequestedVatInfo> vat = client.requestVatInfo(periodCriteria);
+```
+
+- **A 2xx `ResponseDoc` from a submission method is always `Success`.** This
+  includes a document whose individual items contain validation errors. AADE
+  business errors normally arrive as HTTP 200 with per-item `statusCode` and
+  `errors`; inspect each `AadeResponse` instead of treating the call as failed.
+- **Query methods expect a requested-document type.** A 2xx `ResponseDoc` with
+  errors is `MydataApiFailure`; one without errors is
+  `MydataProtocolFailure`. The result never silently accepts the wrong body.
+- **Failures are typed.** A non-2xx AADE `ResponseDoc` becomes
+  `MydataApiFailure`; another non-2xx response becomes `MydataHttpFailure`; a
+  malformed successful body, or a query response that parses to an error-free
+  `ResponseDoc` instead of the expected requested-document type, becomes
+  `MydataProtocolFailure`. Every failure keeps the original `MydataResponse`.
+- **Transport and serialization failures still throw.** Connection, timeout and
+  interruption errors and XML serialization errors are not hidden in a result.
 - **Authentication** is added by the client; never put the subscription key in
   `withHeader`.
-- **Every HTTP status is returned.** 3xx, 401, 429 and 5xx do not throw.
+- **Every HTTP status is returned by `send`.** 3xx, 401, 429 and 5xx do not
+  throw from the low-level method.
 - **Redirects are not followed** by the default client.
 - **No automatic retries.** `SendInvoices` is not idempotent.
 - **Lifecycle.** `MydataClient` is thread-safe and `close()` is idempotent.
@@ -136,7 +177,7 @@ try (MydataClient client = MydataClient.create(config)) {
 - [ ] **Phase 3B** - DGM (digital goods movement) and statement models
 - [x] **Phase 4** - StAX serialization / deserialization and XSD validation
 - [x] **Phase 5** - HTTP transport, configuration, authentication, base client
-- [ ] **Phase 6** - Endpoint methods, sealed result types, exception mapping
+- [x] **Phase 6** - Endpoint methods, sealed result types, exception mapping
 - [ ] **Phase 7** - Builders / ergonomics, documentation, first release
 
 Per-type coverage against the AADE schema is tracked in

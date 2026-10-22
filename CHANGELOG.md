@@ -49,5 +49,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Typed connection, timeout and interruption exceptions; every HTTP status is
     returned without retrying or following redirects.
   - Loopback transport tests; no live AADE calls.
+- Phase 6 typed ERP endpoints and sealed results:
+  - `MydataClient` methods for invoices, income/expense classifications,
+    payments, cancellation, requested documents, VAT information and E3
+    information.
+  - Immutable `RequestDocsCriteria` and `PeriodInfoCriteria` with `LocalDate`
+    formatting and continuation-token support.
+  - Sealed `MydataResult<T>` with `Success`/`Failure` and sealed
+    `MydataFailure` with HTTP, AADE API and protocol variants.
+  - Business `ResponseDoc` errors from submission endpoints preserved as
+    success values on 2xx; query endpoints map an unexpected `ResponseDoc` with
+    errors to `MydataApiFailure`, and one without errors to
+    `MydataProtocolFailure`.
+  - Loopback endpoint tests; no live AADE calls.
 
 [Unreleased]: https://github.com/marinosagap/aade-mydata-java/commits/main
