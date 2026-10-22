@@ -49,3 +49,7 @@ desktop.ini
 
 # Superpowers scratch workspace
 .superpowers/
+
+# Superpowers planning documents (internal)
+docs/superpowers/plans/
+docs/superpowers/specs/
