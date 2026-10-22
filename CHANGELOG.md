@@ -62,5 +62,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     errors to `MydataApiFailure`, and one without errors to
     `MydataProtocolFailure`.
   - Loopback endpoint tests; no live AADE calls.
+- Phase 7 builders, documentation and release preparation:
+  - Nested builders and `builder()` factories for all 27 records reachable from
+    `InvoicesDoc`, `IncomeClassificationsDoc`, `ExpensesClassificationsDoc`
+    and `PaymentMethodsDoc`.
+  - Lower-camel builder methods, reusable builders, lazy list `addX(...)`
+    methods, whole-list replacements and defensive copying.
+  - Builder-only XSD validation and codec round-trip tests for all four
+    submission roots, including a complete invoice with parties, movement,
+    lines, taxes, classifications and payments.
+  - Builder-based README quickstart and package documentation.
+  - Release preparation only: the version remains `0.1.0-SNAPSHOT`; no tag,
+    signing, upload or publication is included.
 
 [Unreleased]: https://github.com/marinosagap/aade-mydata-java/commits/main

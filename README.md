@@ -6,8 +6,10 @@ A lightweight, zero-bloat, framework-agnostic Java client for the Greek
 No Spring. No Lombok. No heavyweight HTTP clients. Just the JDK standard library.
 
 > **Status: early development.** The model layer, the XML codec, the low-level
-> HTTP client and typed ERP endpoint methods are implemented. See
-> [Roadmap](#roadmap).
+> HTTP client, typed ERP endpoint methods and builders for every submission
+> record are implemented. See [Roadmap](#roadmap).
+>
+> **Version:** `0.1.0-SNAPSHOT` — not published yet.
 
 ---
 
@@ -43,6 +45,119 @@ mvn clean verify -Prelease
 
 > Make sure `JAVA_HOME` points at a JDK 25 installation. The build enforces
 > this and will fail fast otherwise.
+
+## Quickstart
+
+Every submission record has a builder. Build the invoice from the leaves up:
+
+```java
+Address issuerAddress = Address.builder()
+        .street("Ermou").number("10").postalCode("10563").city("Athens")
+        .build();
+Issuer issuer = Issuer.builder()
+        .vatNumber("123456789").country(CountryCode.GR).branch(0)
+        .name("Seller SA").address(issuerAddress).build();
+Counterpart counterpart = Counterpart.builder()
+        .vatNumber("987654321").country(CountryCode.GR).branch(0)
+        .name("Customer SA").address(issuerAddress).build();
+
+InvoiceHeader header = InvoiceHeader.builder()
+        .series("A").aa("1").issueDate(LocalDate.of(2026, 10, 22))
+        .invoiceType(InvoiceType.SALE_INVOICE)
+        .build();
+InvoiceDetails line = InvoiceDetails.builder()
+        .lineNumber(1).itemDescr("Software service")
+        .quantity(BigDecimal.ONE).netValue(new BigDecimal("100.00"))
+        .vatCategory(VatCategory.STANDARD_24).vatAmount(new BigDecimal("24.00"))
+        .build();
+InvoiceSummary summary = InvoiceSummary.builder()
+        .totalNetValue(new BigDecimal("100.00"))
+        .totalVatAmount(new BigDecimal("24.00"))
+        .totalWithheldAmount(BigDecimal.ZERO)
+        .totalFeesAmount(BigDecimal.ZERO)
+        .totalStampDutyAmount(BigDecimal.ZERO)
+        .totalOtherTaxesAmount(BigDecimal.ZERO)
+        .totalDeductionsAmount(BigDecimal.ZERO)
+        .totalGrossValue(new BigDecimal("124.00"))
+        .build();
+
+InvoicesDoc document = InvoicesDoc.builder()
+        .addInvoice(AadeBookInvoice.builder()
+                .issuer(issuer)
+                .counterpart(counterpart)
+                .invoiceHeader(header)
+                .addInvoiceDetail(line)
+                .invoiceSummary(summary)
+                .build())
+        .build();
+
+MydataXml.validate(document);
+
+MydataConfig config = MydataConfig.builder()
+        .environment(MydataEnvironment.TEST)
+        .credentials("aade-user-id", "subscription-key")
+        .build();
+
+try (MydataClient client = MydataClient.create(config)) {
+    MydataResult<ResponseDoc> result = client.sendInvoices(document);
+    // Inspect result as shown under HTTP.
+}
+```
+
+The same builder pattern covers the other submission roots. Builders are mutable
+and reusable, and `build()` returns an immutable record:
+
+```java
+IncomeClassification row = IncomeClassification.builder()
+        .classificationType(IncomeClassificationType.E3_561_001)
+        .classificationCategory(IncomeClassificationCategory.CATEGORY_1_1)
+        .amount(new BigDecimal("100.00"))
+        .build();
+InvoiceIncomeClassificationDetail detail =
+        InvoiceIncomeClassificationDetail.builder()
+                .lineNumber(1)
+                .addIncomeClassificationDetailData(row)
+                .build();
+IncomeClassificationsDoc incomeDoc = IncomeClassificationsDoc.builder()
+        .addIncomeInvoiceClassification(InvoiceIncomeClassification.builder()
+                .invoiceMark(4000000000001L)
+                .addInvoicesIncomeClassificationDetail(detail)
+                .build())
+        .build();
+
+ExpenseClassification expense = ExpenseClassification.builder()
+        .classificationType(ExpenseClassificationType.E3_101)
+        .classificationCategory(ExpenseClassificationCategory.CATEGORY_2_1)
+        .amount(new BigDecimal("50.00"))
+        .vatAmount(new BigDecimal("12.00"))
+        .vatCategory(VatCategory.STANDARD_24)
+        .build();
+ExpensesClassificationsDoc expenseDoc = ExpensesClassificationsDoc.builder()
+        .addExpensesInvoiceClassification(InvoiceExpensesClassification.builder()
+                .invoiceMark(4000000000001L)
+                .addInvoicesExpensesClassificationDetail(
+                        InvoiceExpensesClassificationDetail.builder()
+                                .lineNumber(1)
+                                .addExpensesClassificationDetailData(expense)
+                                .build())
+                .build())
+        .build();
+
+PaymentMethodsDoc paymentDoc = PaymentMethodsDoc.builder()
+        .addPaymentMethod(InvoicePaymentMethod.builder()
+                .invoiceMark(4000000000001L)
+                .addPaymentMethodDetail(PaymentMethodDetail.builder()
+                        .type(PaymentMethodType.CASH)
+                        .amount(new BigDecimal("124.00"))
+                        .build())
+                .build())
+        .build();
+```
+
+Builders only assemble the record. They do not enforce AADE business rules or
+schema-required fields; call `MydataXml.validate` when you need the XSD check.
+Lists that are never set stay `null`; `addX(...)` rejects `null` elements, and
+the whole-list setter rejects `null` and copies its input.
 
 ## Dependencies
 
@@ -178,7 +293,7 @@ MydataResult<RequestedVatInfo> vat = client.requestVatInfo(periodCriteria);
 - [x] **Phase 4** - StAX serialization / deserialization and XSD validation
 - [x] **Phase 5** - HTTP transport, configuration, authentication, base client
 - [x] **Phase 6** - Endpoint methods, sealed result types, exception mapping
-- [ ] **Phase 7** - Builders / ergonomics, documentation, first release
+- [x] **Phase 7** - Builders / ergonomics, documentation, first release
 
 Per-type coverage against the AADE schema is tracked in
 [`docs/coverage.md`](docs/coverage.md).

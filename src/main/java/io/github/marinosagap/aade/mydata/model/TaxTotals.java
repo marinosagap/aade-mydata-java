@@ -23,4 +23,65 @@ public record TaxTotals(
         BigDecimal underlyingValue,
         BigDecimal taxAmount,
         Integer id) {
+
+    /**
+     * Returns a new builder.
+     *
+     * @return a new builder
+     */
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    /**
+     * Mutable builder for {@link TaxTotals}.
+     *
+     * <p>Not thread-safe. The builder is reusable; {@link #build()} does not
+     * reset it.</p>
+     */
+    public static final class Builder {
+
+        private TaxType taxType;
+        private Integer taxCategory;
+        private BigDecimal underlyingValue;
+        private BigDecimal taxAmount;
+        private Integer id;
+
+        private Builder() {
+        }
+
+        public Builder taxType(TaxType taxType) {
+            this.taxType = taxType;
+            return this;
+        }
+
+        public Builder taxCategory(Integer taxCategory) {
+            this.taxCategory = taxCategory;
+            return this;
+        }
+
+        public Builder underlyingValue(BigDecimal underlyingValue) {
+            this.underlyingValue = underlyingValue;
+            return this;
+        }
+
+        public Builder taxAmount(BigDecimal taxAmount) {
+            this.taxAmount = taxAmount;
+            return this;
+        }
+
+        public Builder id(Integer id) {
+            this.id = id;
+            return this;
+        }
+
+        /**
+         * Builds an immutable {@link TaxTotals}.
+         *
+         * @return the tax total
+         */
+        public TaxTotals build() {
+            return new TaxTotals(taxType, taxCategory, underlyingValue, taxAmount, id);
+        }
+    }
 }
