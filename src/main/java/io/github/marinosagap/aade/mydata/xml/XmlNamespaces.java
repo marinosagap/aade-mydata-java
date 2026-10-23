@@ -25,6 +25,10 @@ final class XmlNamespaces {
     /** Payment-method records. */
     static final String PAYMENT = "https://www.aade.gr/myDATA/paymentMethod/v1.0";
 
+    /** Income and expense summary-book records. */
+    static final String REQUESTED_BOOK_INFO =
+            "https://www.aade.gr/myDATA/requestedBookInfo/v1.0";
+
     /** No namespace, as used by the response documents. */
     static final String NONE = "";
 

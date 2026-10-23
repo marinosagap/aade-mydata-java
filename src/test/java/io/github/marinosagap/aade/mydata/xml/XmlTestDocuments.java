@@ -56,9 +56,11 @@ import io.github.marinosagap.aade.mydata.model.enums.UnitMeasurement;
 import io.github.marinosagap.aade.mydata.model.enums.VatCategory;
 import io.github.marinosagap.aade.mydata.model.enums.VatExemptionCategory;
 import io.github.marinosagap.aade.mydata.model.enums.WithheldPercentCategory;
+import io.github.marinosagap.aade.mydata.model.request.BookInfo;
 import io.github.marinosagap.aade.mydata.model.request.ContinuationToken;
 import io.github.marinosagap.aade.mydata.model.request.InvoiceE3Detail;
 import io.github.marinosagap.aade.mydata.model.request.InvoiceVatDetail;
+import io.github.marinosagap.aade.mydata.model.request.RequestedBookInfo;
 import io.github.marinosagap.aade.mydata.model.request.RequestedDoc;
 import io.github.marinosagap.aade.mydata.model.request.RequestedE3Info;
 import io.github.marinosagap.aade.mydata.model.request.RequestedVatInfo;
@@ -526,6 +528,22 @@ final class XmlTestDocuments {
     }
 
     /**
+     * Returns a summary-book response with one row.
+     *
+     * @return the document
+     */
+    static RequestedBookInfo minimalRequestedBookInfo() {
+        BookInfo row = new BookInfo(
+                "123456789", "19/10/2026", "11.1", true, "1",
+                new BigDecimal("100.00"), new BigDecimal("24.00"),
+                new BigDecimal("1.00"), new BigDecimal("2.00"),
+                new BigDecimal("3.00"), new BigDecimal("4.00"),
+                new BigDecimal("5.00"), new BigDecimal("6.00"),
+                new BigDecimal("124.00"), 2, "100", "200");
+        return new RequestedBookInfo(null, List.of(row));
+    }
+
+    /**
      * Returns a response document with one successful response.
      *
      * <p>Only the XSD success branch is set: an invoice mark without errors.</p>
@@ -694,6 +712,38 @@ final class XmlTestDocuments {
                 "E3_561_003", new BigDecimal("100.00"));
         return new RequestedE3Info(new ContinuationToken("partition-e3", "row-e3"),
                 List.of(detail));
+    }
+
+    /**
+     * Returns a summary-book document in which every component is set.
+     *
+     * <p>The document is the byte-stable source of
+     * {@code requested-book-info.xml}.</p>
+     *
+     * @return the document
+     */
+    static RequestedBookInfo fullRequestedBookInfo() {
+        BookInfo row = new BookInfo(
+                "123456789",
+                "19/10/2026",
+                "11.1",
+                true,
+                "1",
+                new BigDecimal("100.00"),
+                new BigDecimal("24.00"),
+                new BigDecimal("1.00"),
+                new BigDecimal("2.00"),
+                new BigDecimal("3.00"),
+                new BigDecimal("4.00"),
+                new BigDecimal("5.00"),
+                new BigDecimal("6.00"),
+                new BigDecimal("124.00"),
+                2,
+                "4000000000001",
+                "4000000000002");
+        return new RequestedBookInfo(
+                new ContinuationToken("partition-book", "row-book"),
+                List.of(row));
     }
 
     /**

@@ -12,7 +12,7 @@ import java.util.Set;
 /**
  * Resolves the schema locations of the bundled AADE v2.0.2 schemas.
  *
- * <p>The resolver serves exactly the ten XSD files that ship in the runtime
+ * <p>The resolver serves exactly the eleven XSD files that ship in the runtime
  * jar. A schema location is reduced to its last path segment and looked up in
  * that fixed set, so an include or import can only ever read a bundled
  * resource: a location that names a local file, a remote URL or any other
@@ -39,13 +39,14 @@ final class BundledSchemaResolver implements LSResourceResolver {
             "requestedInvoicesDoc-v2.0.2.xsd",
             "RequestVatInfoResponse-v2.0.2.xsd",
             "RequestE3InfoResponse-v2.0.2.xsd",
+            "requestedBookInfo-v1.0.xsd",
             "response-v2.0.2.xsd");
 
     /**
      * Resolves a schema location to a bundled resource.
      *
      * <p>The system identifier is reduced to its last {@code /} segment. A
-     * {@code null} identifier or a name that is not one of the ten bundled
+     * {@code null} identifier or a name that is not one of the eleven bundled
      * schemas resolves to {@code null}, which lets the schema compiler decide
      * whether the location is optional.</p>
      *

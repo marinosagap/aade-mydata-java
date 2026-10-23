@@ -97,12 +97,72 @@ final class XmlReaderEngine {
     }
 
     /**
+     * Reads a response document from a stream.
+     *
+     * <p>Response decoding differs from submission decoding in two ways:
+     * an outer WCF string wrapper is removed, and the root element is matched
+     * by local name rather than by namespace. The stream is never closed.</p>
+     *
+     * @param type the response root document type
+     * @param in   the stream to read
+     * @param <T>  the response root document type
+     * @return the document
+     * @throws NullPointerException     if an argument is {@code null}
+     * @throws IllegalArgumentException if the type is not a supported root
+     * @throws XmlDeserializationException if the document cannot be read
+     */
+    static <T> T readResponse(Class<T> type, InputStream in) {
+        Objects.requireNonNull(type, "type");
+        Objects.requireNonNull(in, "in");
+        DocumentDescriptor descriptor = DocumentRegistry.descriptorFor(type);
+        XMLStreamReader reader = createReader(descriptor, new NonClosingInputStream(in));
+        try {
+            return type.cast(new Deserializer(reader, descriptor, false).readRoot(type));
+        } catch (XMLStreamException e) {
+            throw new XmlDeserializationException(descriptor.elementName()
+                    + ": cannot read the response document: " + e.getMessage(), e);
+        } finally {
+            closeQuietly(reader);
+        }
+    }
+
+    /**
+     * Reads a response document from a character reader.
+     *
+     * <p>The reader is never closed. See
+     * {@link #readResponse(Class, InputStream)} for the response decoding
+     * rules.</p>
+     *
+     * @param type   the response root document type
+     * @param source the reader to read
+     * @param <T>    the response root document type
+     * @return the document
+     * @throws NullPointerException     if an argument is {@code null}
+     * @throws IllegalArgumentException if the type is not a supported root
+     * @throws XmlDeserializationException if the document cannot be read
+     */
+    static <T> T readResponse(Class<T> type, Reader source) {
+        Objects.requireNonNull(type, "type");
+        Objects.requireNonNull(source, "source");
+        DocumentDescriptor descriptor = DocumentRegistry.descriptorFor(type);
+        XMLStreamReader reader = createReader(descriptor, new NonClosingReader(source));
+        try {
+            return type.cast(new Deserializer(reader, descriptor, false).readRoot(type));
+        } catch (XMLStreamException e) {
+            throw new XmlDeserializationException(descriptor.elementName()
+                    + ": cannot read the response document: " + e.getMessage(), e);
+        } finally {
+            closeQuietly(reader);
+        }
+    }
+
+    /**
      * Creates the StAX reader of a document.
      *
      * <p>DTD support and external entities are disabled, and the optional
      * external DTD property is emptied when the implementation accepts it.</p>
      */
-    private static XMLInputFactory newFactory() {
+    static XMLInputFactory newFactory() {
         XMLInputFactory factory = XMLInputFactory.newFactory();
         factory.setProperty(XMLInputFactory.IS_NAMESPACE_AWARE, Boolean.TRUE);
         factory.setProperty(XMLInputFactory.SUPPORT_DTD, Boolean.FALSE);
@@ -159,12 +219,21 @@ final class XmlReaderEngine {
         /** The descriptor of the root document. */
         private final DocumentDescriptor descriptor;
 
+        /** Whether the root namespace must match the descriptor exactly. */
+        private final boolean strictRootNamespace;
+
         /** The names of the elements on the path to the element being read. */
         private final Deque<String> path = new ArrayDeque<>();
 
         Deserializer(XMLStreamReader reader, DocumentDescriptor descriptor) {
+            this(reader, descriptor, true);
+        }
+
+        Deserializer(XMLStreamReader reader, DocumentDescriptor descriptor,
+                     boolean strictRootNamespace) {
             this.reader = reader;
             this.descriptor = descriptor;
+            this.strictRootNamespace = strictRootNamespace;
         }
 
         /**
@@ -182,8 +251,10 @@ final class XmlReaderEngine {
             }
             String localName = reader.getLocalName();
             String namespace = namespace();
-            if (!descriptor.elementName().equals(localName)
-                    || !descriptor.namespace().equals(namespace)) {
+            boolean wrongName = !descriptor.elementName().equals(localName);
+            boolean wrongNamespace = strictRootNamespace
+                    && !descriptor.namespace().equals(namespace);
+            if (wrongName || wrongNamespace) {
                 throw failure("unexpected root element, expected " + descriptor.elementName()
                         + " in namespace '" + descriptor.namespace() + "' but found " + localName
                         + " in namespace '" + namespace + "'");
@@ -233,7 +304,8 @@ final class XmlReaderEngine {
             }
             int event = nextTag();
             while (event == XMLStreamConstants.START_ELEMENT) {
-                String name = reader.getLocalName();
+                String name = ModelIntrospector.canonicalComponentName(
+                        type, reader.getLocalName());
                 Integer index = indexByName.get(name);
                 if (index == null) {
                     skipElement();

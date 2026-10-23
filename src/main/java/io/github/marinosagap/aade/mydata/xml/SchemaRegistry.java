@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>The schemas are compiled from the classpath only. The factory disables
  * external DTD and schema access and is given a {@link BundledSchemaResolver},
- * which serves only the ten bundled files, so validation works offline and
+ * which serves only the eleven bundled files, so validation works offline and
  * cannot read a local file or reach the network. The caller's stream is never
  * closed.</p>
  */
@@ -47,7 +47,7 @@ final class SchemaRegistry {
     /**
      * Validates a serialized root document against its bundled schema.
      *
-     * <p>The document type must be one of the eight supported roots. The
+     * <p>The document type must be one of the nine supported roots. The
      * stream is read but never closed: the caller stays responsible for it.</p>
      *
      * @param documentType the root document type

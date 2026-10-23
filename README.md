@@ -170,8 +170,8 @@ the JDK's StAX API (`javax.xml.stream`), and HTTP uses `java.net.http`.
 
 ## XML
 
-`MydataXml` converts the model records of all eight validatable AADE v2.0.2
-root documents to and from XML. Writing and reading do not validate; validation
+`MydataXml` converts the model records of all nine supported root documents to
+and from XML. Writing and reading do not validate; validation
 is a separate, opt-in call that uses the schemas bundled in the jar, so it works
 offline.
 
@@ -187,6 +187,10 @@ InvoicesDoc parsed = MydataXml.fromBytes(InvoicesDoc.class, xml);
 `toXml`, `toBytes` and `write` serialize; `fromXml`, `fromBytes` and `read`
 deserialize; `validate` and `toValidatedBytes` check a document against the
 bundled schema of its root.
+
+`fromBytes` is strict about the root namespace and is the right choice for a
+document you are about to submit. Use `fromResponse` for a live AADE response:
+it also removes a WCF/SOAP wrapper and matches the response root by local name.
 
 - **Validation is opt-in.** `toBytes`/`toXml` and `fromXml`/`fromBytes` do not
   validate. Call `validate` or `toValidatedBytes` when you need a schema check.
@@ -241,7 +245,8 @@ Submission methods are `sendInvoices`, `sendIncomeClassification`,
 `sendExpensesClassification`, `sendPaymentsMethod` and `cancelInvoice`. The
 classification methods have a `postPerInvoice` overload; `cancelInvoice` takes
 a mark and an optional entity VAT number. Query methods are `requestDocs`,
-`requestTransmittedDocs`, `requestVatInfo` and `requestE3Info`:
+`requestTransmittedDocs`, `requestVatInfo`, `requestE3Info`, `requestMyIncome`
+and `requestMyExpenses`:
 
 ```java
 RequestDocsCriteria docsCriteria = RequestDocsCriteria.builder()
@@ -257,6 +262,13 @@ PeriodInfoCriteria periodCriteria = PeriodInfoCriteria.builder()
         .groupedPerDay(false)
         .build();
 MydataResult<RequestedVatInfo> vat = client.requestVatInfo(periodCriteria);
+
+BookInfoCriteria bookCriteria = BookInfoCriteria.builder()
+        .dateFrom(LocalDate.of(2026, 10, 1))
+        .dateTo(LocalDate.of(2026, 10, 31))
+        .build();
+MydataResult<RequestedBookInfo> income = client.requestMyIncome(bookCriteria);
+MydataResult<RequestedBookInfo> expenses = client.requestMyExpenses(bookCriteria);
 ```
 
 - **A 2xx `ResponseDoc` from a submission method is always `Success`.** This

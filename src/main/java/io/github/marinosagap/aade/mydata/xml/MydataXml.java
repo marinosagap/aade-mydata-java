@@ -23,7 +23,7 @@ import java.util.Objects;
  * Validation uses only the schemas bundled in the runtime jar, compiles the
  * schema of a root once and never reaches the network.</p>
  *
- * <p>Only the eight root documents of the AADE v2.0.2 schemas can be written
+ * <p>Only the nine supported root documents can be written
  * and read. A type that is not a root, such as
  * {@code CancelledInvoicesDoc}, is rejected with an
  * {@link IllegalArgumentException}.</p>
@@ -126,6 +126,33 @@ public final class MydataXml {
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(xml, "xml");
         return XmlReaderEngine.read(type, new ByteArrayInputStream(xml));
+    }
+
+    /**
+     * Reads a response root document from XML bytes.
+     *
+     * <p>AADE responses may be wrapped by the WCF serializer as an escaped
+     * XML string, and the namespace of a response root is matched by local
+     * name. This method applies both allowances. It is intended for response
+     * documents; {@link #fromBytes(Class, byte[])} remains strict for
+     * documents that a caller is about to submit.</p>
+     *
+     * @param type the response root document type
+     * @param xml  the XML bytes
+     * @param <T>  the response root document type
+     * @return the document
+     * @throws NullPointerException     if an argument is {@code null}
+     * @throws IllegalArgumentException if the document type is not a supported root
+     * @throws XmlDeserializationException if the document cannot be read
+     */
+    public static <T> T fromResponse(Class<T> type, byte[] xml) {
+        Objects.requireNonNull(type, "type");
+        Objects.requireNonNull(xml, "xml");
+        String unwrapped = WcfUnwrapper.unwrap(xml);
+        if (unwrapped != null) {
+            return XmlReaderEngine.readResponse(type, new StringReader(unwrapped));
+        }
+        return XmlReaderEngine.readResponse(type, new ByteArrayInputStream(xml));
     }
 
     /**

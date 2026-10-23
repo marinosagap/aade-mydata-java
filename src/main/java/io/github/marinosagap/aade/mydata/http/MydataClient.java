@@ -4,6 +4,7 @@ import io.github.marinosagap.aade.mydata.model.InvoicesDoc;
 import io.github.marinosagap.aade.mydata.model.PaymentMethodsDoc;
 import io.github.marinosagap.aade.mydata.model.classification.ExpensesClassificationsDoc;
 import io.github.marinosagap.aade.mydata.model.classification.IncomeClassificationsDoc;
+import io.github.marinosagap.aade.mydata.model.request.RequestedBookInfo;
 import io.github.marinosagap.aade.mydata.model.request.RequestedDoc;
 import io.github.marinosagap.aade.mydata.model.request.RequestedE3Info;
 import io.github.marinosagap.aade.mydata.model.request.RequestedVatInfo;
@@ -334,6 +335,40 @@ public final class MydataClient implements AutoCloseable {
         return execute(
                 criteria.applyTo(MydataRequest.get("RequestE3Info")),
                 RequestedE3Info.class);
+    }
+
+    /**
+     * Requests the income summary book for a date range.
+     *
+     * @param criteria the query criteria
+     * @return the summary rows wrapped in a typed result
+     * @throws NullPointerException if {@code criteria} is {@code null}
+     * @throws RuntimeException     if the transport cannot complete the
+     *                              exchange
+     */
+    public MydataResult<RequestedBookInfo> requestMyIncome(
+            BookInfoCriteria criteria) {
+        Objects.requireNonNull(criteria, "criteria");
+        return execute(
+                criteria.applyTo(MydataRequest.get("RequestMyIncome")),
+                RequestedBookInfo.class);
+    }
+
+    /**
+     * Requests the expense summary book for a date range.
+     *
+     * @param criteria the query criteria
+     * @return the summary rows wrapped in a typed result
+     * @throws NullPointerException if {@code criteria} is {@code null}
+     * @throws RuntimeException     if the transport cannot complete the
+     *                              exchange
+     */
+    public MydataResult<RequestedBookInfo> requestMyExpenses(
+            BookInfoCriteria criteria) {
+        Objects.requireNonNull(criteria, "criteria");
+        return execute(
+                criteria.applyTo(MydataRequest.get("RequestMyExpenses")),
+                RequestedBookInfo.class);
     }
 
     private <T> MydataResult<T> execute(
