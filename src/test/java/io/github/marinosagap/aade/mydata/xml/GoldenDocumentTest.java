@@ -4,6 +4,7 @@ import io.github.marinosagap.aade.mydata.model.InvoicesDoc;
 import io.github.marinosagap.aade.mydata.model.PaymentMethodsDoc;
 import io.github.marinosagap.aade.mydata.model.classification.ExpensesClassificationsDoc;
 import io.github.marinosagap.aade.mydata.model.classification.IncomeClassificationsDoc;
+import io.github.marinosagap.aade.mydata.model.request.RequestedBookInfo;
 import io.github.marinosagap.aade.mydata.model.request.RequestedDoc;
 import io.github.marinosagap.aade.mydata.model.request.RequestedE3Info;
 import io.github.marinosagap.aade.mydata.model.request.RequestedVatInfo;
@@ -20,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * Checks the checked-in golden XML of all eight root documents.
+ * Checks the checked-in golden XML of all nine root documents.
  *
  * <p>A golden file must be byte-identical to the output of the writer, valid
  * against its bundled AADE schema, and survive a read-back without losing a
@@ -41,7 +42,7 @@ class GoldenDocumentTest {
     /**
      * Returns the golden case of every supported root document.
      *
-     * @return the eight cases
+     * @return the nine cases
      */
     static Stream<GoldenCase> cases() {
         return Stream.of(
@@ -55,6 +56,8 @@ class GoldenDocumentTest {
                         XmlTestDocuments.fullRequestedVatInfo(), RequestedVatInfo.class),
                 new GoldenCase("requested-e3-info.xml",
                         XmlTestDocuments.fullRequestedE3Info(), RequestedE3Info.class),
+                new GoldenCase("requested-book-info.xml",
+                        XmlTestDocuments.fullRequestedBookInfo(), RequestedBookInfo.class),
                 new GoldenCase("response-doc.xml", XmlTestDocuments.fullResponseDoc(),
                         ResponseDoc.class),
                 new GoldenCase("income-classifications-doc.xml",

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Tolerant decoding for live AADE responses: bounded WCF/SOAP envelope
+  unwrapping and local-name root matching, exposed as `MydataXml.fromResponse`.
+- `RequestMyIncome` and `RequestMyExpenses` support through
+  `requestMyIncome`/`requestMyExpenses`, the `BookInfo` and
+  `RequestedBookInfo` models, `BookInfoCriteria`, and a derived
+  `requestedBookInfo-v1.0.xsd` for offline validation.
+
 ## [0.1.0] - 2026-10-22
 
 ### Added

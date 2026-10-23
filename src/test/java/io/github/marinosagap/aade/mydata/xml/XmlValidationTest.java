@@ -43,6 +43,7 @@ class XmlValidationTest {
                 XmlTestDocuments.minimalRequestedDoc(),
                 XmlTestDocuments.minimalRequestedVatInfo(),
                 XmlTestDocuments.minimalRequestedE3Info(),
+                XmlTestDocuments.minimalRequestedBookInfo(),
                 XmlTestDocuments.minimalResponseDoc(),
                 XmlTestDocuments.minimalIncomeClassificationsDoc(),
                 XmlTestDocuments.minimalExpensesClassificationsDoc());

@@ -3,6 +3,7 @@ package io.github.marinosagap.aade.mydata.xml;
 import io.github.marinosagap.aade.mydata.model.Counterpart;
 import io.github.marinosagap.aade.mydata.model.Issuer;
 import io.github.marinosagap.aade.mydata.model.Party;
+import io.github.marinosagap.aade.mydata.model.request.BookInfo;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
@@ -50,6 +51,17 @@ final class ModelIntrospector {
         }
     };
 
+    /**
+     * XML names that AADE uses instead of the canonical component name.
+     *
+     * <p>The book API documentation is inconsistent about
+     * {@code selfpricing} and {@code selfPricing}; the canonical component is
+     * the capitalised form, and the lower-case form is accepted when
+     * reading.</p>
+     */
+    private static final Map<Class<?>, Map<String, String>> XML_ALIASES = Map.of(
+            BookInfo.class, Map.of("selfpricing", "selfPricing"));
+
     private ModelIntrospector() {
     }
 
@@ -65,6 +77,25 @@ final class ModelIntrospector {
     static RecordModel model(Class<?> recordType) {
         Objects.requireNonNull(recordType, "recordType");
         return MODELS.get(recordType);
+    }
+
+    /**
+     * Maps an XML element name to the component name of a record.
+     *
+     * <p>Most element names are the component name. A small alias table covers
+     * names that AADE uses inconsistently, such as the book
+     * {@code selfpricing} spelling.</p>
+     *
+     * @param recordType the record type
+     * @param xmlName    the XML element name
+     * @return the canonical component name
+     * @throws NullPointerException if either argument is {@code null}
+     */
+    static String canonicalComponentName(Class<?> recordType, String xmlName) {
+        Objects.requireNonNull(recordType, "recordType");
+        Objects.requireNonNull(xmlName, "xmlName");
+        Map<String, String> aliases = XML_ALIASES.get(recordType);
+        return aliases == null ? xmlName : aliases.getOrDefault(xmlName, xmlName);
     }
 
     /**

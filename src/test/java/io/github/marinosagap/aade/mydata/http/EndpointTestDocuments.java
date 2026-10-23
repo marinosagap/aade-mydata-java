@@ -7,6 +7,8 @@ import io.github.marinosagap.aade.mydata.model.InvoicesDoc;
 import io.github.marinosagap.aade.mydata.model.PaymentMethodsDoc;
 import io.github.marinosagap.aade.mydata.model.classification.ExpensesClassificationsDoc;
 import io.github.marinosagap.aade.mydata.model.classification.IncomeClassificationsDoc;
+import io.github.marinosagap.aade.mydata.model.request.BookInfo;
+import io.github.marinosagap.aade.mydata.model.request.RequestedBookInfo;
 import io.github.marinosagap.aade.mydata.model.request.RequestedDoc;
 import io.github.marinosagap.aade.mydata.model.request.RequestedE3Info;
 import io.github.marinosagap.aade.mydata.model.request.RequestedVatInfo;
@@ -17,6 +19,7 @@ import io.github.marinosagap.aade.mydata.model.response.ResponseErrors;
 import io.github.marinosagap.aade.mydata.model.response.ResponseStatusCode;
 import io.github.marinosagap.aade.mydata.xml.MydataXml;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -55,10 +58,31 @@ final class EndpointTestDocuments {
     static final RequestedVatInfo VAT_INFO = new RequestedVatInfo(null, null);
     static final String VAT_INFO_XML = MydataXml.toXml(VAT_INFO);
 
+    static final BookInfo BOOK_INFO = new BookInfo(
+            "123456789", "19/10/2026", "11.1", true, "1",
+            new BigDecimal("100.00"), new BigDecimal("24.00"),
+            new BigDecimal("1.00"), new BigDecimal("2.00"),
+            new BigDecimal("3.00"), new BigDecimal("4.00"),
+            new BigDecimal("5.00"), new BigDecimal("6.00"),
+            new BigDecimal("124.00"), 2, "100", "200");
+    static final RequestedBookInfo BOOK_INFO_DOCUMENT = new RequestedBookInfo(
+            null, List.of(BOOK_INFO));
+    static final String BOOK_INFO_XML = MydataXml.toXml(BOOK_INFO_DOCUMENT);
+
     static final RequestedE3Info E3_INFO = new RequestedE3Info(null, null);
     static final String E3_INFO_XML = MydataXml.toXml(E3_INFO);
 
     private EndpointTestDocuments() {
+    }
+
+    static String wcfString(String xml) {
+        return "<?xml version=\"1.0\" encoding=\"utf-8\"?><string"
+                + " xmlns=\"http://schemas.microsoft.com/2003/10/Serialization/\">"
+                + xml.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                + "</string>";
     }
 
     static void respond(HttpExchange exchange, int status, String body)

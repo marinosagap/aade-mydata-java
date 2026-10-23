@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Derived from the AADE myDATA API documentation for RequestMyIncome and
+  RequestMyExpenses. AADE does not publish a requestedBookInfo XSD in the
+  v2.0.2 bundle, so this schema describes the documented response shape and
+  deliberately keeps the uncertain date and code fields as strings.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="https://www.aade.gr/myDATA/requestedBookInfo/v1.0"
+           targetNamespace="https://www.aade.gr/myDATA/requestedBookInfo/v1.0"
+           elementFormDefault="qualified">
+
+    <xs:complexType name="ContinuationTokenType">
+        <xs:sequence>
+            <xs:element name="nextPartitionKey" type="xs:string" minOccurs="0"/>
+            <xs:element name="nextRowKey" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="BookInfoType">
+        <xs:sequence>
+            <xs:element name="counterVatNumber" type="xs:string" minOccurs="0"/>
+            <xs:element name="issueDate" type="xs:string" minOccurs="0"/>
+            <xs:element name="invType" type="xs:string" minOccurs="0"/>
+            <xs:element name="selfPricing" type="xs:boolean" minOccurs="0"/>
+            <xs:element name="invoiceDetailType" type="xs:string" minOccurs="0"/>
+            <xs:element name="netValue" type="xs:decimal" minOccurs="0"/>
+            <xs:element name="vatAmount" type="xs:decimal" minOccurs="0"/>
+            <xs:element name="withheldAmount" type="xs:decimal" minOccurs="0"/>
+            <xs:element name="otherTaxesAmount" type="xs:decimal" minOccurs="0"/>
+            <xs:element name="stampDutyAmount" type="xs:decimal" minOccurs="0"/>
+            <xs:element name="feesAmount" type="xs:decimal" minOccurs="0"/>
+            <xs:element name="deductionsAmount" type="xs:decimal" minOccurs="0"/>
+            <xs:element name="thirdPartyAmount" type="xs:decimal" minOccurs="0"/>
+            <xs:element name="grossValue" type="xs:decimal" minOccurs="0"/>
+            <xs:element name="count" type="xs:int" minOccurs="0"/>
+            <xs:element name="minMark" type="xs:string" minOccurs="0"/>
+            <xs:element name="maxMark" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="RequestedBookInfoType">
+        <xs:sequence>
+            <xs:element name="continuationToken" type="ContinuationTokenType"
+                        minOccurs="0"/>
+            <xs:element name="bookInfo" type="BookInfoType"
+                        minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:element name="RequestedBookInfo" type="RequestedBookInfoType"/>
+</xs:schema>

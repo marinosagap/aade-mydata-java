@@ -11,6 +11,8 @@ import io.github.marinosagap.aade.mydata.model.classification.InvoiceExpensesCla
 import io.github.marinosagap.aade.mydata.model.classification.InvoiceExpensesClassificationDetail;
 import io.github.marinosagap.aade.mydata.model.classification.InvoiceIncomeClassification;
 import io.github.marinosagap.aade.mydata.model.classification.InvoiceIncomeClassificationDetail;
+import io.github.marinosagap.aade.mydata.model.request.BookInfo;
+import io.github.marinosagap.aade.mydata.model.request.RequestedBookInfo;
 import io.github.marinosagap.aade.mydata.model.request.RequestedDoc;
 import io.github.marinosagap.aade.mydata.model.request.RequestedE3Info;
 import io.github.marinosagap.aade.mydata.model.request.RequestedVatInfo;
@@ -44,6 +46,7 @@ final class DocumentRegistry {
             RequestedDoc.class,
             RequestedVatInfo.class,
             RequestedE3Info.class,
+            RequestedBookInfo.class,
             ResponseDoc.class,
             IncomeClassificationsDoc.class,
             ExpensesClassificationsDoc.class);
@@ -59,7 +62,9 @@ final class DocumentRegistry {
             RequestedDoc.class, Map.of(
                     "incomeClassificationsDoc", XmlNamespaces.INVOICE,
                     "expensesClassificationsDoc", XmlNamespaces.INVOICE,
-                    "paymentMethodsDoc", XmlNamespaces.INVOICE));
+                    "paymentMethodsDoc", XmlNamespaces.INVOICE),
+            RequestedBookInfo.class, Map.of(
+                    "continuationToken", XmlNamespaces.REQUESTED_BOOK_INFO));
 
     private DocumentRegistry() {
     }
@@ -164,6 +169,12 @@ final class DocumentRegistry {
                 XmlNamespaces.INVOICE,
                 "RequestE3InfoResponse-v2.0.2.xsd",
                 Map.of()));
+        descriptors.put(RequestedBookInfo.class, new DocumentDescriptor(
+                RequestedBookInfo.class,
+                "RequestedBookInfo",
+                XmlNamespaces.REQUESTED_BOOK_INFO,
+                "requestedBookInfo-v1.0.xsd",
+                Map.of()));
         descriptors.put(ResponseDoc.class, new DocumentDescriptor(
                 ResponseDoc.class,
                 "ResponseDoc",
@@ -197,6 +208,8 @@ final class DocumentRegistry {
         namespaces.put(InvoiceExpensesClassification.class, XmlNamespaces.EXPENSES);
         namespaces.put(InvoiceExpensesClassificationDetail.class, XmlNamespaces.EXPENSES);
         namespaces.put(ExpensesClassificationsDoc.class, XmlNamespaces.EXPENSES);
+        namespaces.put(RequestedBookInfo.class, XmlNamespaces.REQUESTED_BOOK_INFO);
+        namespaces.put(BookInfo.class, XmlNamespaces.REQUESTED_BOOK_INFO);
         return Map.copyOf(namespaces);
     }
 }

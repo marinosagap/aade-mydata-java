@@ -13,6 +13,8 @@ import io.github.marinosagap.aade.mydata.model.classification.InvoiceExpensesCla
 import io.github.marinosagap.aade.mydata.model.classification.InvoiceExpensesClassificationDetail;
 import io.github.marinosagap.aade.mydata.model.classification.InvoiceIncomeClassification;
 import io.github.marinosagap.aade.mydata.model.classification.InvoiceIncomeClassificationDetail;
+import io.github.marinosagap.aade.mydata.model.request.BookInfo;
+import io.github.marinosagap.aade.mydata.model.request.RequestedBookInfo;
 import io.github.marinosagap.aade.mydata.model.request.RequestedDoc;
 import io.github.marinosagap.aade.mydata.model.request.RequestedE3Info;
 import io.github.marinosagap.aade.mydata.model.request.RequestedVatInfo;
@@ -35,13 +37,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class DocumentRegistryTest {
 
     @Test
-    void rootsAreTheEightSupportedDocumentsInOrder() {
+    void rootsAreTheNineSupportedDocumentsInOrder() {
         assertEquals(List.of(
                 InvoicesDoc.class,
                 PaymentMethodsDoc.class,
                 RequestedDoc.class,
                 RequestedVatInfo.class,
                 RequestedE3Info.class,
+                RequestedBookInfo.class,
                 ResponseDoc.class,
                 IncomeClassificationsDoc.class,
                 ExpensesClassificationsDoc.class),
@@ -60,6 +63,8 @@ class DocumentRegistryTest {
                 XmlNamespaces.INVOICE, "RequestVatInfoResponse-v2.0.2.xsd");
         assertDescriptor(RequestedE3Info.class, "RequestedE3Info",
                 XmlNamespaces.INVOICE, "RequestE3InfoResponse-v2.0.2.xsd");
+        assertDescriptor(RequestedBookInfo.class, "RequestedBookInfo",
+                XmlNamespaces.REQUESTED_BOOK_INFO, "requestedBookInfo-v1.0.xsd");
         assertDescriptor(ResponseDoc.class, "ResponseDoc",
                 XmlNamespaces.NONE, "response-v2.0.2.xsd");
         assertDescriptor(IncomeClassificationsDoc.class, "IncomeClassificationsDoc",
@@ -113,6 +118,14 @@ class DocumentRegistryTest {
     }
 
     @Test
+    void bookRecordsUseTheBookNamespace() {
+        assertEquals(XmlNamespaces.REQUESTED_BOOK_INFO,
+                DocumentRegistry.contentNamespace(RequestedBookInfo.class));
+        assertEquals(XmlNamespaces.REQUESTED_BOOK_INFO,
+                DocumentRegistry.contentNamespace(BookInfo.class));
+    }
+
+    @Test
     void responseRecordsUseNoNamespace() {
         for (Class<?> type : List.of(
                 ResponseDoc.class,
@@ -147,9 +160,18 @@ class DocumentRegistryTest {
     }
 
     @Test
+    void requestedBookInfoContinuationTokenOverridesTheBodyNamespace() {
+        assertEquals(XmlNamespaces.REQUESTED_BOOK_INFO,
+                DocumentRegistry.bodyNamespaceOverride(
+                        RequestedBookInfo.class, "continuationToken"));
+    }
+
+    @Test
     void noOverrideOutsideTheRequestedDocWrappers() {
         assertNull(DocumentRegistry.bodyNamespaceOverride(InvoicesDoc.class, "incomeClassification"));
         assertNull(DocumentRegistry.bodyNamespaceOverride(RequestedDoc.class, "invoicesDoc"));
+        assertNull(DocumentRegistry.bodyNamespaceOverride(
+                RequestedBookInfo.class, "bookInfo"));
     }
 
     @Test
@@ -172,6 +194,7 @@ class DocumentRegistryTest {
         for (Class<?> type : List.of(
                 RequestedVatInfo.class,
                 RequestedE3Info.class,
+                RequestedBookInfo.class,
                 ResponseDoc.class,
                 IncomeClassificationsDoc.class,
                 ExpensesClassificationsDoc.class)) {

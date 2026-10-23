@@ -46,7 +46,7 @@ final class EndpointSupport {
 
         if (response.isSuccessful()) {
             try {
-                T document = MydataXml.fromBytes(expectedType, response.body());
+                T document = MydataXml.fromResponse(expectedType, response.body());
                 return MydataResult.success(document);
             } catch (MydataXmlException exception) {
                 if (expectedType != ResponseDoc.class) {
@@ -75,7 +75,7 @@ final class EndpointSupport {
 
     private static ResponseDoc tryReadResponseDoc(MydataResponse response) {
         try {
-            return MydataXml.fromBytes(ResponseDoc.class, response.body());
+            return MydataXml.fromResponse(ResponseDoc.class, response.body());
         } catch (MydataXmlException | IllegalArgumentException exception) {
             return null;
         }
