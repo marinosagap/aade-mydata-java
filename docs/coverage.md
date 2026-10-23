@@ -15,7 +15,7 @@ and its status.
 
 ## XML roots
 
-The codec serializes and deserializes these eight root documents and validates
+The codec serializes and deserializes these nine root documents and validates
 them against the matching bundled schema.
 
 | Java root | XML element | Namespace | Schema | Status |
@@ -25,6 +25,7 @@ them against the matching bundled schema.
 | `RequestedDoc` | `RequestedDoc` | `http://www.aade.gr/myDATA/invoice/v1.0` | `requestedInvoicesDoc-v2.0.2.xsd` | Phase 4 |
 | `RequestedVatInfo` | `RequestedVatInfo` | `http://www.aade.gr/myDATA/invoice/v1.0` | `RequestVatInfoResponse-v2.0.2.xsd` | Phase 4 |
 | `RequestedE3Info` | `RequestedE3Info` | `http://www.aade.gr/myDATA/invoice/v1.0` | `RequestE3InfoResponse-v2.0.2.xsd` | Phase 4 |
+| `RequestedBookInfo` | `RequestedBookInfo` | `https://www.aade.gr/myDATA/requestedBookInfo/v1.0` | `requestedBookInfo-v1.0.xsd` (derived) | Phase 6 |
 | `ResponseDoc` | `ResponseDoc` | none | `response-v2.0.2.xsd` | Phase 4 |
 | `IncomeClassificationsDoc` | `IncomeClassificationsDoc` | `https://www.aade.gr/myDATA/incomeClassificaton/v1.0` | `incomeClassification-v2.0.2.xsd` | Phase 4 |
 | `ExpensesClassificationsDoc` | `ExpensesClassificationsDoc` | `https://www.aade.gr/myDATA/expensesClassificaton/v1.0` | `expensesClassification-v2.0.2.xsd` | Phase 4 |
@@ -32,6 +33,10 @@ them against the matching bundled schema.
 `CancelledInvoicesDoc` is not a root: it appears only as the nested
 `cancelledInvoicesDoc` wrapper inside `RequestedDoc`. The codec rejects it as a
 root with an `IllegalArgumentException`.
+
+The official v2.0.2 XSD bundle has no `requestedBookInfo` schema, so
+`requestedBookInfo-v1.0.xsd` is derived from the AADE book-response
+documentation. It keeps the uncertain date and code fields as strings.
 
 ## InvoicesDoc-v2.0.2.xsd
 
