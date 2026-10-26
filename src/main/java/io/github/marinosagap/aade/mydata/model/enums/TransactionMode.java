@@ -1,15 +1,25 @@
 package io.github.marinosagap.aade.mydata.model.enums;
 
 /**
- * AADE myDATA recipient transaction modes ({@code transactionMode}, codes 1–2).
+ * AADE myDATA recipient transaction modes ({@code transactionMode}, codes 0–2).
  *
- * <p>The XSD defines only codes 1 and 2. Code 0 (“accept”) is not a valid
- * transaction mode and is deliberately absent.</p>
+ * <p>The XSD restricts the value to 1 and 2, but AADE emits code 0 in the
+ * expenses classifications of real book responses, so {@link #ACCEPTANCE} is
+ * part of the enum. It exists for decoding only: a document that carries it is
+ * rejected by {@link io.github.marinosagap.aade.mydata.xml.MydataXml#validate},
+ * because the schema does not allow 0.</p>
  */
 public enum TransactionMode {
 
     /** Απόρριψη του παραστατικού λόγω διαφωνίας. */ REJECTION_DISAGREEMENT(1),
-    /** Απόρριψη του παραστατικού λόγω απόκλισης στα ποσά. */ REJECTION_AMOUNT_DEVIATION(2);
+    /** Απόρριψη του παραστατικού λόγω απόκλισης στα ποσά. */ REJECTION_AMOUNT_DEVIATION(2),
+    /**
+     * Αποδοχή, χωρίς απόρριψη ({@code 0}).
+     *
+     * <p>Not part of the schema. AADE writes it in book responses, so it must
+     * decode; it must never be submitted.</p>
+     */
+    ACCEPTANCE(0);
 
     private final int code;
 
@@ -20,7 +30,7 @@ public enum TransactionMode {
     /**
      * Returns the numeric AADE transaction mode code.
      *
-     * @return the wire value (1–2)
+     * @return the wire value (0–2)
      */
     public int code() {
         return code;
@@ -31,7 +41,7 @@ public enum TransactionMode {
      *
      * @param code the AADE code
      * @return the matching constant
-     * @throws IllegalArgumentException if the code is unknown, including 0
+     * @throws IllegalArgumentException if the code is unknown
      */
     public static TransactionMode fromCode(int code) {
         for (TransactionMode value : values()) {

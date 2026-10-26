@@ -18,8 +18,8 @@ class MappingEnumsTest {
     }
 
     @Test
-    void transactionModeCodesFollowXsd() {
-        EnumAssertions.assertCodes(TransactionMode.class, 1, 2);
-        assertThrows(IllegalArgumentException.class, () -> TransactionMode.fromCode(0));
+    void transactionModeCodesCoverTheSchemaAndTheLiveZero() {
+        EnumAssertions.assertCodes(TransactionMode.class, 1, 2, 0);
+        assertThrows(IllegalArgumentException.class, () -> TransactionMode.fromCode(3));
     }
 }

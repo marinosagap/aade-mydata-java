@@ -16,6 +16,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `RequestedBookInfo` models, `BookInfoCriteria`, and a derived
   `requestedBookInfo-v1.0.xsd` for offline validation.
 
+### Fixed
+
+- `xs:time` values carrying a UTC designator, such as
+  `06:50:00.0000000Z`, now decode as `LocalTime` instead of failing. The
+  offset is discarded and the wall-clock digits AADE wrote are kept.
+- `transactionMode` code `0` now decodes as `TransactionMode.ACCEPTANCE`.
+  AADE emits it in the expenses classifications of real book responses even
+  though the schema allows only 1–2; it remains invalid for submission.
+
 ## [0.1.0] - 2026-10-22
 
 ### Added

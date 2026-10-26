@@ -108,6 +108,13 @@ class ScalarCodecTest {
     }
 
     @Test
+    void timesWithAnOffsetKeepTheWallClockDigits() {
+        // AADE writes xs:time with a UTC designator and seven fractional digits.
+        assertEquals(LocalTime.of(6, 50), ScalarCodec.parse(LocalTime.class, "06:50:00.0000000Z"));
+        assertEquals(LocalTime.of(6, 50), ScalarCodec.parse(LocalTime.class, "06:50:00+03:00"));
+    }
+
+    @Test
     void enumsAreParsedFromTheirWireCode() {
         assertEquals(VatCategory.STANDARD_24, ScalarCodec.parse(VatCategory.class, "1"));
         assertEquals(IncomeClassificationType.E3_561_001,

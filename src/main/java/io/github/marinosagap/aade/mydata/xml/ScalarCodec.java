@@ -13,6 +13,12 @@ import java.util.Objects;
  * <p>The formats follow the AADE schemas: decimals keep their scale and never
  * use scientific notation, and dates and times use the ISO formatters, which
  * always write the seconds of a time.</p>
+ *
+ * <p>Reading is more tolerant than writing. AADE serialises some {@code xs:time}
+ * values with a UTC designator, such as {@code 06:50:00.0000000Z}, even though
+ * the model holds a {@link LocalTime}. The offset is accepted and discarded, so
+ * the wall-clock digits AADE wrote are preserved; it is never converted to
+ * another zone.</p>
  */
 final class ScalarCodec {
 
@@ -112,7 +118,7 @@ final class ScalarCodec {
             return LocalDate.parse(text, DateTimeFormatter.ISO_LOCAL_DATE);
         }
         if (LocalTime.class.equals(targetType)) {
-            return LocalTime.parse(text, DateTimeFormatter.ISO_LOCAL_TIME);
+            return LocalTime.parse(text, DateTimeFormatter.ISO_TIME);
         }
         if (LocalDateTime.class.equals(targetType)) {
             return LocalDateTime.parse(text, DateTimeFormatter.ISO_LOCAL_DATE_TIME);
