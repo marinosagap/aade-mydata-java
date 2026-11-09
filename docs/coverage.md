@@ -104,8 +104,11 @@ Inline enumerations inside these types map as follows:
 
 `EntityType` and `transactionMode` are not named simple types in
 `SimpleTypes-v2.0.2.xsd`; they are inline enumerations covered by `EntityType`
-and `TransactionMode`. The response `statusCode` is an unrestricted
-`xs:string`; `ResponseStatusCode` exposes the four AADE-documented values.
+and `TransactionMode`. `TransactionMode` is a deliberate superset of its inline
+restriction: the schema allows 1–2, but AADE emits `0` in real book responses,
+so `ACCEPTANCE(0)` exists for decoding and is rejected by schema validation.
+The response `statusCode` is an unrestricted `xs:string`;
+`ResponseStatusCode` exposes the four AADE-documented values.
 
 ## incomeClassification-v2.0.2.xsd
 
