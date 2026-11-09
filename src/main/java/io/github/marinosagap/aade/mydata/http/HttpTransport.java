@@ -69,10 +69,23 @@ final class HttpTransport implements AutoCloseable {
         }
     }
 
+    /**
+     * Marks the transport closed and, when it owns the client, releases it.
+     *
+     * <p>{@code HttpClient} only became {@link AutoCloseable} in Java 21. On
+     * Java 17 there is nothing to release explicitly: the owned client shuts
+     * down once it is no longer referenced.</p>
+     */
     @Override
     public void close() {
-        if (closed.compareAndSet(false, true) && ownsClient) {
-            httpClient.close();
+        if (closed.compareAndSet(false, true) && ownsClient
+                && httpClient instanceof AutoCloseable closeable) {
+            try {
+                closeable.close();
+            } catch (Exception exception) {
+                // HttpClient.close() declares no checked exceptions; nothing
+                // actionable remains if releasing the client fails.
+            }
         }
     }
 

@@ -46,7 +46,7 @@ class InvoicesDocTest {
 
         assertEquals("123456789", first.issuer().vatNumber());
         assertEquals("987654321", first.counterpart().vatNumber());
-        assertEquals("Widget", first.invoiceDetails().getFirst().itemDescr());
+        assertEquals("Widget", first.invoiceDetails().get(0).itemDescr());
         assertEquals(new BigDecimal("124.00"), first.invoiceSummary().totalGrossValue());
     }
 

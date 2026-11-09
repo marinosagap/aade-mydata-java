@@ -12,27 +12,59 @@ import io.github.marinosagap.aade.mydata.model.enums.CountryCode;
  */
 public sealed interface Party permits Issuer, Counterpart {
 
-    /** Returns the nine-digit VAT number. */
+    /**
+     * Returns the nine-digit VAT number.
+     *
+     * @return the VAT number
+     */
     String vatNumber();
 
-    /** Returns the country of the VAT number. */
+    /**
+     * Returns the country of the VAT number.
+     *
+     * @return the country
+     */
     CountryCode country();
 
-    /** Returns the branch number, or {@code null} when omitted. */
+    /**
+     * Returns the branch number.
+     *
+     * @return the branch number, or {@code null} when omitted
+     */
     Integer branch();
 
-    /** Returns the party's name. */
+    /**
+     * Returns the party's name.
+     *
+     * @return the name
+     */
     String name();
 
-    /** Returns the postal address. */
+    /**
+     * Returns the postal address.
+     *
+     * @return the address
+     */
     Address address();
 
-    /** Returns the document identity number. */
+    /**
+     * Returns the document identity number.
+     *
+     * @return the document identity number
+     */
     String documentIdNo();
 
-    /** Returns the supply account number. */
+    /**
+     * Returns the supply account number.
+     *
+     * @return the supply account number
+     */
     String supplyAccountNo();
 
-    /** Returns the issuing country of the document identity number. */
+    /**
+     * Returns the issuing country of the document identity number.
+     *
+     * @return the issuing country
+     */
     CountryCode countryDocumentId();
 }

@@ -16,6 +16,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `RequestedBookInfo` models, `BookInfoCriteria`, and a derived
   `requestedBookInfo-v1.0.xsd` for offline validation.
 
+### Documentation
+
+- Javadoc now has a landing page (`overview.html`) and a description for every
+  package, including `xml`, `model.request`, `model.response` and
+  `model.enums`. `Party` accessors document their return values.
+
+### Changed
+
+- Lowered the baseline from Java 25 to Java 17. The library is compiled with
+  `--release 17` and runs on any JDK from 17 up. The build now requires JDK 17+
+  instead of 25+.
+
 ### Fixed
 
 - `xs:time` values carrying a UTC designator, such as

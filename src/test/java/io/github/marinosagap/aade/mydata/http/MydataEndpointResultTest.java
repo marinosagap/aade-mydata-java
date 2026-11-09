@@ -42,11 +42,11 @@ class MydataEndpointResultTest {
                         ResponseDoc.class,
                         assertInstanceOf(MydataResult.Success.class, result)
                                 .value());
-                AadeResponse item = document.response().getFirst();
+                AadeResponse item = document.response().get(0);
                 assertEquals(ResponseStatusCode.VALIDATION_ERROR,
                         item.statusCode());
                 assertEquals("Invalid invoice",
-                        item.errors().error().getFirst().message());
+                        item.errors().error().get(0).message());
             }
         }
     }

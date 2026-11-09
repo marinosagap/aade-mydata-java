@@ -22,8 +22,10 @@ changes.
 ## Project context
 
 - Lightweight, zero-bloat Java client for the Greek AADE myDATA REST API.
-- **Target:** Java 25 (LTS) — Records, sealed interfaces, pattern matching,
-  `java.net.http.HttpClient`.
+- **Target:** Java 17 (LTS) baseline, compiled with `--release 17`; also tested
+  on 21 and 25. Records, sealed interfaces, `instanceof` pattern matching,
+  `java.net.http.HttpClient`. Do not use APIs or language features newer than
+  17 (e.g. `List.getFirst()`, pattern-matching `switch`, `HttpClient.close()`).
 - **Dependencies:** JDK standard library only at runtime. No Jackson, Spring,
   Lombok, or third-party HTTP clients. New runtime dependencies require strong
   justification.

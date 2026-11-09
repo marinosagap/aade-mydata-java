@@ -39,7 +39,7 @@ class PaymentAndCancellationRecordsTest {
         var doc = new PaymentMethodsDoc(new ArrayList<>(List.of(
                 new InvoicePaymentMethod(1L, null, null, details))));
         details.clear();
-        assertEquals(1, doc.paymentMethods().getFirst().paymentMethodDetails().size());
+        assertEquals(1, doc.paymentMethods().get(0).paymentMethodDetails().size());
         assertThrows(UnsupportedOperationException.class, () -> doc.paymentMethods().clear());
     }
 
