@@ -10,7 +10,7 @@
        ==================================================================== -->
   <groupId>io.github.marinosagap.aade.mydata</groupId>
   <artifactId>aade-mydata-java</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.2.0</version>
   <packaging>jar</packaging>
 
   <name>aade-mydata-java</name>
@@ -82,6 +82,7 @@
     <!-- Plugin versions -->
     <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
     <maven-surefire-plugin.version>3.6.0</maven-surefire-plugin.version>
+    <maven-jar-plugin.version>3.5.0</maven-jar-plugin.version>
     <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
     <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
     <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
@@ -109,7 +110,7 @@
   <build>
     <plugins>
 
-      <!-- Java 25 compilation -->
+      <!-- Java 17 compilation -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
@@ -157,6 +158,20 @@
             </configuration>
           </execution>
         </executions>
+      </plugin>
+
+      <!-- Stable module name for consumers on the module path -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>${maven-jar-plugin.version}</version>
+        <configuration>
+          <archive>
+            <manifestEntries>
+              <Automatic-Module-Name>io.github.marinosagap.aade.mydata</Automatic-Module-Name>
+            </manifestEntries>
+          </archive>
+        </configuration>
       </plugin>
 
       <!-- Attach sources jar (Central requirement) -->

@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
+First release published to Maven Central.
+
 ### Added
 
+- `Automatic-Module-Name: io.github.marinosagap.aade.mydata` in the jar
+  manifest, so modular applications get a stable module name.
 - Tolerant decoding for live AADE responses: bounded WCF/SOAP envelope
   unwrapping and local-name root matching, exposed as `MydataXml.fromResponse`.
 - `RequestMyIncome` and `RequestMyExpenses` support through
@@ -37,7 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   AADE emits it in the expenses classifications of real book responses even
   though the schema allows only 1–2; it remains invalid for submission.
 
-## [0.1.0] - 2026-10-22
+## 0.1.0 - 2026-10-22
+
+Internal milestone; never published.
 
 ### Added
 
@@ -107,5 +115,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Release preparation for the first public release; publication is performed
     separately.
 
-[Unreleased]: https://github.com/marinosagap/aade-mydata-java/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/marinosagap/aade-mydata-java/releases/tag/v0.1.0
+[Unreleased]: https://github.com/marinosagap/aade-mydata-java/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/marinosagap/aade-mydata-java/releases/tag/v0.2.0

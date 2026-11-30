@@ -65,21 +65,21 @@ is either a <code>Success</code> carrying the parsed AADE document or a
 timeouts and serialization errors are thrown as typed exceptions and are never
 hidden inside a result.</p>
 
-<pre>{@code
+<pre><code>
 MydataConfig config = MydataConfig.builder()
         .environment(MydataEnvironment.TEST)
         .credentials("aade-user-id", "subscription-key")
         .build();
 
 try (MydataClient client = MydataClient.create(config)) {
-    MydataResult<ResponseDoc> result = client.sendInvoices(invoicesDoc);
-    if (result instanceof MydataResult.Success<ResponseDoc> success) {
+    MydataResult&lt;ResponseDoc&gt; result = client.sendInvoices(invoicesDoc);
+    if (result instanceof MydataResult.Success&lt;ResponseDoc&gt; success) {
         ResponseDoc response = success.value();
-    } else if (result instanceof MydataResult.Failure<ResponseDoc> failure) {
+    } else if (result instanceof MydataResult.Failure&lt;ResponseDoc&gt; failure) {
         MydataFailure cause = failure.failure();
     }
 }
-}</pre>
+</code></pre>
 
 <h1>Conventions</h1>
 

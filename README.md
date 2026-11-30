@@ -1,5 +1,7 @@
 # aade-mydata-java
 
+[![Javadoc](https://javadoc.io/badge2/io.github.marinosagap.aade.mydata/aade-mydata-java/javadoc.svg)](https://javadoc.io/doc/io.github.marinosagap.aade.mydata/aade-mydata-java)
+
 A lightweight, zero-bloat, framework-agnostic Java client for the Greek
 [AADE myDATA](https://www.aade.gr/mydata) REST API.
 
@@ -9,7 +11,7 @@ No Spring. No Lombok. No heavyweight HTTP clients. Just the JDK standard library
 > HTTP client, typed ERP endpoint methods and builders for every submission
 > record are implemented. See [Roadmap](#roadmap).
 >
-> **Version:** `0.1.0` — first release.
+> **Version:** `0.2.0` — first public release.
 
 ---
 
@@ -30,6 +32,36 @@ dependencies than the problem needs. This library aims to be the opposite:
 |-------------|---------|
 | Java        | 17+ (tested on 17, 21 and 25) |
 | Maven       | 3.9+ (to build from source)   |
+
+## Installation
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>io.github.marinosagap.aade.mydata</groupId>
+  <artifactId>aade-mydata-java</artifactId>
+  <version>0.2.0</version>
+</dependency>
+```
+
+Gradle:
+
+```kotlin
+implementation("io.github.marinosagap.aade.mydata:aade-mydata-java:0.2.0")
+```
+
+On the module path, also require the two JDK modules the library uses. The jar
+is an automatic module, so it cannot pull them in for you:
+
+```java
+requires io.github.marinosagap.aade.mydata;
+requires java.net.http;
+requires java.xml;
+```
+
+API reference:
+[javadoc.io](https://javadoc.io/doc/io.github.marinosagap.aade.mydata/aade-mydata-java).
 
 ## Building
 
