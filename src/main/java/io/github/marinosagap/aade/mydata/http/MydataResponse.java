@@ -70,7 +70,7 @@ public record MydataResponse(
         if (values == null || values.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(values.getFirst());
+        return Optional.of(values.get(0));
     }
 
     /**

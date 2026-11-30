@@ -7,8 +7,8 @@ import java.util.Objects;
  *
  * <p>A result is either a {@link Success} carrying the parsed AADE document or
  * a {@link Failure} carrying one {@link MydataFailure}. The type is sealed so
- * callers can switch on the two cases with pattern matching and the compiler
- * can prove the switch is exhaustive.</p>
+ * callers can distinguish the two cases with pattern matching: {@code instanceof}
+ * patterns on Java 17, or an exhaustive {@code switch} on Java 21 and later.</p>
  *
  * <p>HTTP failure statuses and AADE business errors are represented as a
  * {@code Failure}; transport failures and request serialization failures are

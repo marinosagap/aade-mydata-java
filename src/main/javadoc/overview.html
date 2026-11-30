@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>aade-mydata-java</title>
+</head>
+<body>
+
+<p>A lightweight Java client for the Greek
+<a href="https://www.aade.gr/mydata">AADE myDATA</a> REST API. It needs Java 17
+or newer and has <strong>no runtime dependencies</strong>: only the JDK standard
+library (<code>java.net.http</code> and StAX) is used.</p>
+
+<h1>Where to start</h1>
+
+<table class="striped">
+  <caption>Packages and what they are for</caption>
+  <thead>
+    <tr><th scope="col">Package</th><th scope="col">Use it to</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>{@link io.github.marinosagap.aade.mydata.http}</td>
+      <td>Configure credentials and the environment, create a
+          <code>MydataClient</code> and call the endpoints. Start with
+          {@link io.github.marinosagap.aade.mydata.http.MydataClient}.</td>
+    </tr>
+    <tr>
+      <td>{@link io.github.marinosagap.aade.mydata.model}</td>
+      <td>Build invoices with immutable records and fluent builders
+          (<code>InvoicesDoc</code>, <code>Issuer</code>,
+          <code>Counterpart</code>, <code>InvoiceDetails</code>, &hellip;).</td>
+    </tr>
+    <tr>
+      <td>{@link io.github.marinosagap.aade.mydata.model.classification}</td>
+      <td>Income and expense classification documents.</td>
+    </tr>
+    <tr>
+      <td>{@link io.github.marinosagap.aade.mydata.model.response}</td>
+      <td>Read what AADE returned for a submission.</td>
+    </tr>
+    <tr>
+      <td>{@link io.github.marinosagap.aade.mydata.model.request}</td>
+      <td>Read the documents returned by the query endpoints.</td>
+    </tr>
+    <tr>
+      <td>{@link io.github.marinosagap.aade.mydata.model.enums}</td>
+      <td>AADE code lists: invoice types, VAT categories, countries, &hellip;</td>
+    </tr>
+    <tr>
+      <td>{@link io.github.marinosagap.aade.mydata.xml}</td>
+      <td>Convert documents to and from XML, and validate them offline against
+          the bundled schemas.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1>The shape of a call</h1>
+
+<p>Every endpoint method returns a
+{@link io.github.marinosagap.aade.mydata.http.MydataResult}, a sealed type that
+is either a <code>Success</code> carrying the parsed AADE document or a
+<code>Failure</code> carrying a typed
+{@link io.github.marinosagap.aade.mydata.http.MydataFailure}. Network problems,
+timeouts and serialization errors are thrown as typed exceptions and are never
+hidden inside a result.</p>
+
+<pre>{@code
+MydataConfig config = MydataConfig.builder()
+        .environment(MydataEnvironment.TEST)
+        .credentials("aade-user-id", "subscription-key")
+        .build();
+
+try (MydataClient client = MydataClient.create(config)) {
+    MydataResult<ResponseDoc> result = client.sendInvoices(invoicesDoc);
+    if (result instanceof MydataResult.Success<ResponseDoc> success) {
+        ResponseDoc response = success.value();
+    } else if (result instanceof MydataResult.Failure<ResponseDoc> failure) {
+        MydataFailure cause = failure.failure();
+    }
+}
+}</pre>
+
+<h1>Conventions</h1>
+
+<ul>
+  <li><strong>Immutable models.</strong> Documents are Java records. Builders are
+      mutable and not thread-safe; <code>build()</code> returns a new record.</li>
+  <li><strong>AADE names are preserved.</strong> Record accessors keep the exact
+      AADE/XSD component name, including unusual capitalisation such as
+      <code>TaricNo</code> or <code>Vat301</code>. Builder methods use lower
+      camel case.</li>
+  <li><strong>Structural checks only.</strong> Builders reject <code>null</code>
+      lists and elements. AADE business rules are enforced by AADE, and the XSD
+      check is opt-in through
+      {@link io.github.marinosagap.aade.mydata.xml.MydataXml#validate(Object)}.</li>
+  <li><strong>Thread safety.</strong> <code>MydataClient</code> and
+      <code>MydataXml</code> can be shared between threads. Create one client per
+      credential and base-URI pair and close it when done.</li>
+</ul>
+
+<p>Source, issues and the AADE schema coverage table are on
+<a href="https://github.com/marinosagap/aade-mydata-java">GitHub</a>. This
+library is not affiliated with AADE.</p>
+
+</body>
+</html>

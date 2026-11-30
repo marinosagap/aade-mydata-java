@@ -28,8 +28,8 @@ dependencies than the problem needs. This library aims to be the opposite:
 
 | Requirement | Version |
 |-------------|---------|
-| Java        | 25 (LTS) |
-| Maven       | 3.9+     |
+| Java        | 17+ (tested on 17, 21 and 25) |
+| Maven       | 3.9+ (to build from source)   |
 
 ## Building
 
@@ -43,8 +43,9 @@ Build with the release profile to run GPG signing (needed for publishing):
 mvn clean verify -Prelease
 ```
 
-> Make sure `JAVA_HOME` points at a JDK 25 installation. The build enforces
-> this and will fail fast otherwise.
+> Make sure `JAVA_HOME` points at a JDK 17 or newer. The build enforces this
+> and will fail fast otherwise. The artifact is compiled with `--release 17`,
+> so it runs on any JDK from 17 up regardless of which JDK built it.
 
 ## Quickstart
 

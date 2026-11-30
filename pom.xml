@@ -71,7 +71,7 @@
        Build properties
        ==================================================================== -->
   <properties>
-    <maven.compiler.release>25</maven.compiler.release>
+    <maven.compiler.release>17</maven.compiler.release>
     <maven.compiler.parameters>true</maven.compiler.parameters>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -133,7 +133,7 @@
         </configuration>
       </plugin>
 
-      <!-- Enforce toolchain (Java 25+, Maven 3.9+), fail fast -->
+      <!-- Enforce toolchain (Java 17+, Maven 3.9+), fail fast -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>
@@ -147,7 +147,7 @@
             <configuration>
               <rules>
                 <requireJavaVersion>
-                  <version>[25,)</version>
+                  <version>[17,)</version>
                 </requireJavaVersion>
                 <requireMavenVersion>
                   <version>[3.9.0,)</version>
@@ -182,6 +182,9 @@
         <configuration>
           <release>${maven.compiler.release}</release>
           <doclint>all,-missing</doclint>
+          <overview>${project.basedir}/src/main/javadoc/overview.html</overview>
+          <windowtitle>aade-mydata-java ${project.version} API</windowtitle>
+          <doctitle>aade-mydata-java ${project.version}</doctitle>
           <quiet>true</quiet>
           <notimestamp>true</notimestamp>
         </configuration>

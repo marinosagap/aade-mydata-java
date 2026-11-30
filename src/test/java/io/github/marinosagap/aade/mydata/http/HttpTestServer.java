@@ -110,7 +110,7 @@ final class HttpTestServer implements AutoCloseable {
          */
         String header(String name) {
             List<String> values = headers.get(name.toLowerCase(Locale.ROOT));
-            return values == null || values.isEmpty() ? null : values.getFirst();
+            return values == null || values.isEmpty() ? null : values.get(0);
         }
 
         /**

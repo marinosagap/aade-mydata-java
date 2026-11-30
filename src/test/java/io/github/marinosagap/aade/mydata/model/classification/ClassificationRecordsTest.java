@@ -68,8 +68,8 @@ class ClassificationRecordsTest {
                 new InvoiceIncomeClassification(1L, null, null, null,
                         new ArrayList<>(List.of(new InvoiceIncomeClassificationDetail(1, src)))))));
         src.clear();
-        assertEquals(1, doc.incomeInvoiceClassification().getFirst()
-                .invoicesIncomeClassificationDetails().getFirst()
+        assertEquals(1, doc.incomeInvoiceClassification().get(0)
+                .invoicesIncomeClassificationDetails().get(0)
                 .incomeClassificationDetailData().size());
         assertThrows(UnsupportedOperationException.class,
                 () -> doc.incomeInvoiceClassification().clear());
