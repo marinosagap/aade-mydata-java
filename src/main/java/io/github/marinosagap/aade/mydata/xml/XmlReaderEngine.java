@@ -157,22 +157,50 @@ final class XmlReaderEngine {
     }
 
     /**
+     * Upper bound for the JDK's entity size limits, in characters.
+     *
+     * <p>The JDK counts every character a predefined entity reference
+     * ({@code &lt;}, {@code &gt;}, {@code &amp;}, ...) produces against
+     * {@code jdk.xml.maxGeneralEntitySizeLimit} and
+     * {@code jdk.xml.totalEntitySizeLimit}. JDK 24 and later ship both at
+     * 100,000, while a myDATA response carries its document as escaped text
+     * inside a WCF {@code <string>}: two references per tag, so a book of a
+     * few thousand invoices passes the default. With DTDs disabled there are
+     * no user-defined entities and nothing can expand, so the limit only
+     * needs to cover a large response.</p>
+     */
+    static final int ENTITY_SIZE_LIMIT = 64 * 1024 * 1024;
+
+    private static final String MAX_GENERAL_ENTITY_SIZE = "jdk.xml.maxGeneralEntitySizeLimit";
+    private static final String TOTAL_ENTITY_SIZE = "jdk.xml.totalEntitySizeLimit";
+
+    /**
      * Creates the StAX reader of a document.
      *
      * <p>DTD support and external entities are disabled, and the optional
-     * external DTD property is emptied when the implementation accepts it.</p>
+     * external DTD property is emptied when the implementation accepts it.
+     * The JDK's entity size limits are raised to {@link #ENTITY_SIZE_LIMIT}
+     * when the implementation knows them.</p>
      */
     static XMLInputFactory newFactory() {
         XMLInputFactory factory = XMLInputFactory.newFactory();
         factory.setProperty(XMLInputFactory.IS_NAMESPACE_AWARE, Boolean.TRUE);
         factory.setProperty(XMLInputFactory.SUPPORT_DTD, Boolean.FALSE);
         factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, Boolean.FALSE);
-        try {
-            factory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-        } catch (IllegalArgumentException e) {
-            // The property is optional: DTD support is already disabled.
-        }
+        setIfSupported(factory, XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        setIfSupported(factory, MAX_GENERAL_ENTITY_SIZE, String.valueOf(ENTITY_SIZE_LIMIT));
+        setIfSupported(factory, TOTAL_ENTITY_SIZE, String.valueOf(ENTITY_SIZE_LIMIT));
         return factory;
+    }
+
+    /** Sets an implementation-specific property; another StAX implementation may not know it. */
+    private static void setIfSupported(XMLInputFactory factory, String name, Object value) {
+        try {
+            factory.setProperty(name, value);
+        } catch (IllegalArgumentException e) {
+            // Optional: DTD support is already disabled, and an implementation
+            // without these properties has no such limits to lift.
+        }
     }
 
     /**

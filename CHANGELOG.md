@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Large responses (for example `RequestDocs` over a long period) no longer
+  fail with `JAXP00010003: The length of entity "[xml]" ... exceeds the
+  "100,000" limit` on JDK 24 and later. The document inside the WCF
+  `<string>` wrapper is escaped text, and the JDK counts each `&lt;`/`&gt;`
+  against `jdk.xml.maxGeneralEntitySizeLimit`; the reader now raises that
+  limit and `jdk.xml.totalEntitySizeLimit` to 64 MiB. DTDs stay disabled, so
+  no entity can expand.
+
 ## [0.2.0] - 2026-11-30
 
 First release published to Maven Central.
